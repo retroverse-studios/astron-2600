@@ -1,0 +1,41 @@
+# ASTRON for the Atari 2600
+
+An astrology toy for the **Atari 2600**. Enter a birth date, and the Sun runs round a wheel of twelve signs and stops where it was that day. A companion to [NUMERON](https://numeron-2600.retroverse.studio/).
+
+The positions are real. The meaning belongs to the tradition, and nothing here predicts anything.
+
+**Status, 2026-12-23:** build 0.1, a first piece. It has the date, the wheel and the Sun. The Moon, the planets and the readings are to come.
+
+## Play it
+
+[`downloads/astron.bin`](downloads/astron.bin) is a 32K cartridge of type 3E: `stella -bs 3E downloads/astron.bin`.
+
+- **The date.** Up and down change the day, the month or the year; hold to go faster. Left and right move between them. Fire goes on.
+- **The Sun.** Fire hurries it.
+- **The answer.** Fire asks for another date. If the Sun changed sign that day, both signs take turns.
+- Fire held for a second goes back to the date, as RESET and SELECT do.
+
+## Build
+
+Needs dasm and Python 3.11 or later. `make` builds it and `make test` checks it. `make test-app` compares the Sun's days with the ASTRON app's (Node, and the app's repository, built, beside this one).
+
+## Read
+
+| File | What |
+| --- | --- |
+| [`BRIEF.md`](BRIEF.md) | What it is, what is proposed, and the order of work |
+| [`src/game.inc`](src/game.inc) | The program |
+| [`tools/wheel.py`](tools/wheel.py) | The wheel and the twelve signs |
+| [`tools/model.py`](tools/model.py), [`tools/sun_days.txt`](tools/sun_days.txt) | The rules, and the days the Sun changed sign |
+| [`tools/mock_chart.py`](tools/mock_chart.py), [`art/chart-sketch.png`](art/chart-sketch.png) | A sketch of a whole chart |
+| [`kit/KIT.md`](kit/KIT.md) | The studio's lab kit, which it is built on |
+| [`JOURNAL.md`](JOURNAL.md) | How it came about, step by step |
+| [`AI-USE.md`](AI-USE.md) | What generative AI models made, what Michael did, and how the work is checked |
+
+## Who made this, and how
+
+I have followed the Atari 2600 scene for years and I am not an expert on this machine. The program, its pictures and sounds, and the documents here were made by generative AI models under my direction. I brought the idea and I choose what it becomes. [`AI-USE.md`](AI-USE.md) has the details.
+
+## Licence
+
+Code under the MIT licence ([`LICENSE`](LICENSE)). Documents under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
