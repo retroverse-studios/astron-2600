@@ -13,7 +13,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from font import cells  # noqa: E402
 from model import FIRST, SIGNS, STOPS, packed  # noqa: E402
-import chart, readings, sky, wheel  # noqa: E402, E401
+import chart, readings, sky, title, wheel  # noqa: E402, E401
 
 # The middle line's letters: 7 dots by 5, each row drawn twice.
 MED = {
@@ -157,8 +157,28 @@ def texts(out):
         f.write('        include "textr.inc"\n')
 
 
+def title_pic(out):
+    """The title screen: its picture, the signs, the way they go and its words."""
+    with open(os.path.join(out, "title_pic.inc"), "w") as f:
+        f.write("; made by tools/data.py from tools/title.py. Do not edit.\n")
+        f.write(f"TI_APART = {title.APART}\nTI_PLACES = {title.PLACES}\nTI_SLOTS = {title.SLOTS}\nTI_GROUND = {80 - title.GROUND}\n")
+        f.write(f"TI_SAYS = {len(title.SAY)}\nTI_SAY_ROW = {title.SAY_ROW}\nTI_STARS = {len(title.TWINKLES)}\n")
+        table_(f, "TiCol", [f"TitlePic+{c * 80}" for c in range(12)])
+        at = [title.place(p) for p in range(title.PLACES // 2)]
+        stars = title.TWINKLES
+        for name, vals in (("TiX", [x for x, _ in at]), ("TiLow", [79 - y - 6 for _, y in at]),
+                           ("SlotAt", [k * title.APART for k in range(title.SLOTS)]),
+                           ("StarCol", [x // 8 for x, _ in stars]), ("StarLow", [79 - y for _, y in stars]), ("StarDot", [0x80 >> x % 8 for x, _ in stars]),
+                           ("TiName", title.NAME_HUE), ("TiSky", title.SKY_HUE),
+                           ("TiSigns", [int(r.replace("#", "1").replace(".", "0") + "0", 2) for g in wheel.GLYPHS.values() for r in reversed(g)]),
+                           ("TiSay", [ord(c) for w in title.SAY for c in line(w)]), ("TitlePic", columns(title.draw()))):
+            f.write(name + "\n")
+            bytes_(f, vals)
+
+
 def main(out):
     texts(out)
+    title_pic(out)
     with open(os.path.join(out, "pics.inc"), "w") as f:
         f.write("; made by tools/data.py from tools/wheel.py and tools/sun_days.txt. Do not edit.\nWheel\n")
         bytes_(f, columns([row[16:80] for row in wheel.wheel()]))       # columns 2 to 9

@@ -1,6 +1,6 @@
 """Check the cartridge against tools/model.py and tools/wheel.py.
 
-    python3 tests/test_game.py [lookup] [dates] [pages] [odds] [sums]        (after make)
+    python3 tests/test_game.py [lookup] [dates] [pages] [title] [odds] [sums]        (after make)
 
 Drives the ROM in the kit's cycle-exact 6507. The cartridge's own look-up is
 run for every day from 1900 to 2099. Then a set of dates is entered with the
@@ -10,7 +10,8 @@ stop, the sign's name and its picture, and the colour. Then the whole chart,
 as each of the ten bodies comes out, dot for dot, and as the stick goes round
 them. All 240 pages are read off the screen, and some reached with the
 joystick, from the chart and back. The chart's sums are run by themselves for more days, against
-tools/sky.py, which tools/check_sky.py holds against the app. Then the ways back,
+tools/sky.py, which tools/check_sky.py holds against the app. The title
+is compared dot for dot as its signs go right round. Then the ways back,
 the ends of months, buttons at random, and the checks every kit cartridge
 owes: every frame 262 lines, no stray read or write, the stack clear.
 """
@@ -24,7 +25,7 @@ from labtest import Lab, report                 # noqa: E402
 from data import HELP_WORDS, MED, MONTHS, columns, med               # noqa: E402
 from font import G, uncells                     # noqa: E402
 from model import DAYS, SIGNS, STOPS, sun       # noqa: E402
-import chart, readings, sky, wheel                        # noqa: E402, E401
+import chart, readings, sky, title, wheel                        # noqa: E402, E401
 
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
 MEDIUM = {tuple(map(tuple, med(ch))): ch for ch in reversed(MED)}     # reversed: 0 and O are one shape, read as 0
@@ -48,6 +49,22 @@ def picture(stop=None, sign=None):
 
 
 class Game(Lab):
+    def begin(self):
+        """Past the title, to the date."""
+        while self.z("room") != 3 or self.z("clearing") or self.z("tcols") or self.z("tput"):
+            self.frame()
+        self.press(fire=True)
+        self.to_date()
+
+    def to_date(self):
+        for _ in range(200):
+            self.frame()
+            if self.z("room") == 0 and not self.z("clearing"):
+                break
+        else:
+            raise AssertionError("the title does not go on to the date")
+        self.settle()
+
     def frame(self, *a, **k):
         assert self.n < 9000, "a test has lost its way"
         super().frame(*a, **k)
@@ -138,7 +155,7 @@ SKY = ("esign", "eflag", "estop")
 def sums(dates):
     """ephem.inc by itself: every body on each date, and how long its longest piece takes."""
     g = Quick(ROM, SYM)
-    g.frames(30)
+    g.begin()
     m, sym, wrong, longest = g.m, g.sym, [], 0
     ram = lambda v: sym[v] & 0x7F
     back = sym["Return"]
@@ -186,7 +203,7 @@ def days(n):
 def lookup():
     """The cartridge's Lookup, called for every day of 200 years."""
     g = Quick(ROM, SYM)
-    g.frames(30)
+    g.begin()
     m, sym, wrong, n = g.m, g.sym, [], 0
     ram = lambda v: sym[v] & 0x7F
     m.write(0x3F, g.z("curslice"))
@@ -241,7 +258,7 @@ def pages(voice):
     def expect(what, ok):
         if not ok:
             wrong.append(what)
-    g.frames(30)
+    g.begin()
     g.enter(1987, 7, 14)
     g.press(fire=True)
     g.press(fire=True)
@@ -398,7 +415,7 @@ def played(date):
     def expect(what, ok):
         if not ok:
             wrong.append(f"{date} {what}")
-    g.frames(30)
+    g.begin()
     expect("the first screen " + g.middle(), g.middle() == shown(1980, 1, 1) and g.shows(picture()))
     g.enter(y, m, d)
     g.settle()
@@ -450,10 +467,114 @@ def played(date):
     return out + [r for r in rest if not r[0]]
 
 
+def opening():
+    """The title: up out of the dark, every sign right round, the stars, the words, and on to the date and back."""
+    g, wrong, seen, said, out = Quick(ROM, SYM), [], set(), set(), []
+
+    def expect(what, ok):
+        if not ok:
+            wrong.append(what)
+
+    def lit():
+        return [g.z("zc", 20 + i) for i in range(5)] + [g.z("zc", i) for i in range(20)]
+    full, n = title.NAME_HUE + title.SKY_HUE, 0
+    while g.z("room") != 3 or g.z("clearing") or g.z("tcols") or g.z("tput"):
+        expect("the title is dark until it is drawn", not any(lit()))
+        g.frame()
+        n += 1
+        assert n < 100, "the title is not drawn"
+    while g.z("iris") < 20:
+        g.frame()
+        n += 1
+    out.append((n < 90, f"the title is up in {n} frames"))
+    g.frame()
+    expect(f"its colours {lit()}", lit() == full)
+    for i in range(1900):
+        # What the last picture showed: the signs already moved on, and the star.
+        g.shot = None
+        frame_signs(g)
+        slot, tph, h, star, gone = g.shot
+        want = title.model(h, [tph + (k < slot) for k in range(title.SLOTS)], star)
+        expect(f"the title at {h} {tph} {slot} {star}", g.seen_grid[:73] == want[:73])
+        seen.add((h, tph))
+        if star is not None:
+            said.add(star)
+        expect("no sign is missing while the picture is up", not gone)
+    out.append((len(seen) == 240, f"the signs go right round, {len(seen)} places of 240"))
+    out.append((said == set(range(len(title.TWINKLES))), f"every star goes out in its turn {sorted(said)}"))
+    words = []
+    for _ in range(560):
+        g.frame()
+        if not g.z("thalf") and g.top(74) not in words:
+            words.append(g.top(74))
+    out.append((sorted(words) == sorted(title.SAY), f"the title says {words}"))
+    out.append((not wrong, f"the title, dot for dot {wrong[:3]}"))
+    g.finish(out)
+    return out
+
+
+def onward(how):
+    """From the title to the date with fire, RESET or SELECT; then two minutes alone somewhere, and the title again."""
+    g, out = Quick(ROM, SYM), []
+    while g.z("room") != 3 or g.z("clearing") or g.z("tcols") or g.z("tput"):
+        g.frame()
+    while g.z("iris") < 20:
+        g.frame()
+    g.press(**{how: True})
+    m = 0
+    while g.z("room") == 3:
+        g.frame()
+        m += 1
+        assert m < 200, "the title does not go on"
+    g.to_date()
+    out.append((40 < m < 100 and g.middle() == shown(1980, 1, 1) and g.shows(picture()), f"{how} goes on to the date in {m} frames"))
+    g.enter(1950, 5, 6)
+    if how != "fire":                           # left alone at the date, or at the answer, or on a page
+        g.press(fire=True)
+        g.press(fire=True)
+        while g.z("state") != 2:
+            g.frame()
+    if how == "select":
+        g.press(fire=True)
+        g.press(fire=True)
+        while g.z("cstep") != g.sym["CS_DONE"]:
+            g.frame()
+        g.press("R")
+        g.press(fire=True)
+        g.frames(20)
+        g.press("D")
+        out.append((g.z("room") == 2 and bool(g.z("cusp") & 0x40), "in the reader, dry"))
+    g.n, m, at = 100, 0, g.z("room")
+    while g.z("room") != 3:
+        g.frame()
+        m += 1
+        assert m < 8000, "it never goes back to the title"
+    out.append((6900 < m < 7200, f"left alone in room {at}, back to the title after {m} frames"))
+    while g.z("iris") < 20 or g.z("clearing"):
+        g.frame()
+    out.append((g.z("cusp") == 0 and (g.z("day"), g.z("mon"), g.z("yr")) == (1, 1, 80), "and it starts afresh"))
+    g.finish(out)
+    return out
+
+
+def frame_signs(g):
+    """A frame, and what the signs and the star were, and the picture, as the beam started on it."""
+    m, step, top = g.m, g.m.step, g.sym["AsS"] & 0xFFFF
+
+    def look():
+        if m.pc == top and g.shot is None:
+            g.shot = g.z("tslot"), g.z("tph"), g.z("thead"), g.z("tstar") if g.z("tout") else None, g.z("tgone")
+            g.seen_grid = g.grid()
+        step()
+    m.step = look
+    g.frame()
+    m.step = step
+
+
 def odds():
     """The ends of months, the words that take turns, holding fire, and buttons at random."""
     out, g = [], Quick(ROM, SYM)
-    g.frames(30)
+    g.begin()
     g.enter(1980, 1, 31)
     g.press("R")
     while g.z("field") != 1:
@@ -530,7 +651,7 @@ def mash(seed):
         g.press(fire=True)
         while g.z("cstep") != g.sym["CS_DONE"]:
             g.frame()
-    g.frames(30)
+    g.begin()
     to_chart()
     for _ in range(600):
         fire = rnd.random() < .25
@@ -558,7 +679,7 @@ CASES = [(1987, 7, 14), (1900, 1, 1), (2099, 12, 31), (1980, 2, 29), (2000, 8, 2
 CASES += [(1950 + 9 * i, i + 1, DAYS[1950 + 9 * i][i] + k) for i, k in zip(range(12), (0, 1, -1, 5, 0, 7, -8, 0, 7, -2, 3, 0))]
 CASES += [(1961 + i, (i + 3) % 12 + 1, 8) for i in set(range(12)) - {sun(*c)[0] for c in CASES}]        # every sign is played
 
-PARTS = ("lookup", "dates", "pages", "odds", "sums")
+PARTS = ("lookup", "dates", "pages", "title", "odds", "sums")
 
 
 def main(parts):
@@ -570,6 +691,8 @@ def main(parts):
             jobs["lookup"] = [pool.submit(lookup)]
         if "odds" in parts:
             jobs["odds"] = [pool.submit(odds)] + [pool.submit(mash, s) for s in range(4)]
+        if "title" in parts:
+            jobs["title"] = [pool.submit(opening)] + [pool.submit(onward, how) for how in ("fire", "reset", "select")]
         if "pages" in parts:
             jobs["pages"] = [pool.submit(pages, v) for v in range(2)]
         if "dates" in parts:

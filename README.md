@@ -4,7 +4,9 @@ An astrology toy for the **Atari 2600**. Enter a birth date, and the Sun runs ro
 
 The positions are real. The meaning belongs to the tradition, and nothing here predicts anything.
 
-**Status, 2026-12-23:** build 0.3. It has the date, the wheel, the Sun, the whole chart and its pages. The title screen is to come.
+**Status, 2026-12-23:** build 0.4. It has the title screen, the date, the wheel, the Sun, the whole chart and its pages.
+
+![The title: a stargazer at a telescope, and the signs going over](art/title.png)
 
 ![The whole chart for 13 July 1987, in the cartridge](art/chart.png)
 
@@ -14,6 +16,7 @@ The positions are real. The meaning belongs to the tradition, and nothing here p
 
 [`downloads/astron.bin`](downloads/astron.bin) is a 32K cartridge of type 3E: `stella -bs 3E downloads/astron.bin`.
 
+- **The title.** Fire goes on. If nothing is touched for two minutes, the title comes back.
 - **The date.** Up and down change the day, the month or the year; hold to go faster. Left and right move between them. Fire goes on.
 - **The Sun.** Fire hurries it.
 - **The answer.** Fire goes on to the whole chart. If the Sun changed sign that day, both signs take turns.
@@ -30,8 +33,9 @@ Needs dasm and Python 3.11 or later. `make` builds it and `make test` checks it.
 | File | What |
 | --- | --- |
 | [`BRIEF.md`](BRIEF.md) | What it is, what is proposed, and the order of work |
-| [`src/game.inc`](src/game.inc), [`src/chart.inc`](src/chart.inc), [`src/reader.inc`](src/reader.inc), [`src/ephem.inc`](src/ephem.inc) | The program: the date and the Sun, the whole chart, its pages, and the sums for the Moon and planets |
+| [`src/title.inc`](src/title.inc), [`src/game.inc`](src/game.inc), [`src/chart.inc`](src/chart.inc), [`src/reader.inc`](src/reader.inc), [`src/ephem.inc`](src/ephem.inc) | The program: the title, the date and the Sun, the whole chart, its pages, and the sums for the Moon and planets |
 | [`tools/readings.py`](tools/readings.py) | The words of the pages, and how they are packed |
+| [`tools/title.py`](tools/title.py) | The title's picture, and the way the signs go over it |
 | [`tools/wheel.py`](tools/wheel.py) | The wheel and the twelve signs |
 | [`tools/model.py`](tools/model.py), [`tools/sun_days.txt`](tools/sun_days.txt) | The rules, and the days the Sun changed sign |
 | [`tools/sky.py`](tools/sky.py), [`tools/chart.py`](tools/chart.py) | The same sums and the same chart in Python, with how they work |

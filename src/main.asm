@@ -3,7 +3,8 @@
 ; Built on the lab kit (kit/KIT.md): a 3E cartridge of 2K ROM slices with 1K
 ; of RAM for a picture of 96 by 80 dots. The program is the kit's room 0, in
 ; slice 0; the whole chart is room 1, in slice 10, and the sums it asks for are
-; in slice 3. A page about a body is room 2, in slice 11, with its words after it. Slices 1 and 2 are pictures, tables and words, and 4 to 9 the
+; in slice 3. A page about a body is room 2, in slice 11, with its words after it.
+; The title is room 3, in slice 14. Slices 1 and 2 are pictures, tables and words, and 4 to 9 the
 ; days each body changed sign, all made by tools/data.py.
 
         processor 6502
@@ -18,6 +19,7 @@ SL_CHPIC        = 9             ; and the chart's wheel
 SL_CHART        = 10            ; room 1: the whole chart
 SL_READ         = 11            ; room 2: a page about a body
 SL_TEXT         = 12            ; and 13: its words, packed
+SL_TITLE        = 14            ; room 3: the title screen
 RAM_KEEP        = 1             ; the RAM bank that keeps the ten places
 
 KIT_SCANLINES   = 1             ; a picture that does not flicker
@@ -103,6 +105,11 @@ ZPEND
         rorg $F000
         include "text1.inc"
         ECHO "slice 13, more words:", [$F800 - *]d, "bytes free"
+
+        org SL_TITLE * $800
+        rorg $F000
+        include "title.inc"
+        ECHO "slice 14, the title:", [$F800 - *]d, "bytes free"
 
         SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

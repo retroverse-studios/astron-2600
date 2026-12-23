@@ -7,6 +7,8 @@ bi      = pDL                   ; scratch
 bj      = pDL+1
 bk      = pDH
 low     = pDH+1                 ; the kernel's index of a column copy's bottom row
+idle    = cur                   ; turns of 256 frames since anything was touched, less 1 in a new room.
+                                ; The kit's cursor row: no kernel here draws a cursor
 rp      = r0                    ; and r1: where AsOr reads the picture
 
 ; The colour of every row of the screen, by zone. The kernel reads it.
@@ -79,5 +81,23 @@ cl      ds 1                    ; halves of the line to draw
 csel    ds 1                    ; the body chosen. $FF: none
 cturn   ds 1                    ; which of its lines is up
 ROOM1_END
+; Room 3's, the title's.
+        org ROOM0
+tdots   ds 14                   ; a sign's dots, shifted, two columns of 7
+tmode   ds 1                    ; 0 waiting, else frames since fire
+iris    ds 1                    ; how many of the 20 zones have come up out of the dark, from the bottom
+tcols   ds 1                    ; columns of the picture still to draw
+tput    ds 1                    ; signs still to put there at the start
+tslot   ds 1                    ; the sign to move next: 0 the last to rise
+tph     ds 1                    ; how far along its stretch each is that has not moved yet
+thead   ds 1                    ; the last sign to rise
+tgone   ds 1                    ; 1: a sign has been taken off, and must be put back a place on
+tstar   ds 1                    ; which star
+tout    ds 1                    ; 1: it is out
+tsay    ds 1                    ; the words, times 24
+thalf   ds 1                    ; halves of them to draw
+tt      ds 1                    ; frames since they changed
+ROOM3_END
+        org ROOM1_END
 dots    = work                  ; the shifted dots
 cfast   = day                   ; fire was pressed: no waiting. The day is put back on the way out

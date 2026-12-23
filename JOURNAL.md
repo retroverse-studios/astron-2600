@@ -40,4 +40,14 @@ What was asked, what came back, what was turned down and why, in the order it ha
 - Fire on the chart used to ask for another date. Now it opens a page, and holding it for a second asks for another date.
 - The tests found three faults: a step number written as "one more" after a step had been put in between, a symbol drawn without asking whether there was time, and the first page opening with nobody chosen.
 
-**Waiting for Michael.** Are the two voices right, and is the pace right as the planets come out? Then the title screen: a slice of 2K is left for it. Comparing two people would need a larger cartridge, or some words given up.
+**Michael on the title.** The model proposed a stargazer at a telescope under a turning zodiac, to pair with NUMERON's fortune teller. Michael: "Yes, and if we need to make the cart bigger, then do so."
+
+**Build 0.4, 2026-12-23.** The title screen.
+
+- It fitted the last empty slice of 2K, with 76 bytes to spare, so the cartridge stays at 32K.
+- A colour for each row suits a dusk sky: blue at the top, down through violet and red to a yellow horizon, with green ground. The first sketch had two arches with the signs between them. The inner one ran through the stargazer's hat, so it went.
+- A sign is taken off just after the picture and put back a dot further along just before the next one, so no sign ever blinks. One sign moves in each frame. All seven that may be up have moved after seven frames, and a whole turn takes 28 seconds.
+- The tests found a fault within a second of the last sign setting: one place too many was looked up, and the cartridge crashed after about 15 seconds.
+- Two minutes with nothing touched brings the title back from anywhere.
+
+**Waiting for Michael.** Is the title right, and the speed of the signs? Are the two voices right, and the pace as the planets come out? Then comparing two people, which needs a larger cartridge.

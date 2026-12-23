@@ -226,6 +226,7 @@ Peek    ldx dslice
         rts
 
 ; ---------------------------------------------------------------- sound
+IDLE_TURNS = 28                 ; of 256 frames: two minutes
 ; Two voices. A sound is a list of steps: tone, pitch, volume, frames. 0 frames ends it.
         SUBROUTINE
 Play0   ldx #0
@@ -236,8 +237,26 @@ Play1   ldx #1
         sta sfxt,x
         rts
 
+; Every room calls Sound once a frame, so it also counts how long nothing has
+; been touched: after two minutes, the title.
         SUBROUTINE
-Sound   ldx #1
+Sound   lda joy
+        ora btn
+        bne .busy
+        lda frame
+        bne .go
+        inc idle
+        lda idle
+        cmp #IDLE_TURNS
+        bcc .go
+        lda room
+        cmp #3
+        beq .busy
+        lda #3
+        sta nextroom
+.busy   lda #0
+        sta idle
+.go     ldx #1
 .v      lda sfxt,x
         beq .next
         dec sfxt,x
@@ -275,6 +294,8 @@ SFX_GO    = * - SfxTab
         .byte 4, 29, 6, 5,   4, 23, 6, 5,   4, 19, 6, 9,   0, 0, 0, 0
 SFX_WIN   = * - SfxTab
         .byte 4, 29, 8, 7,   4, 23, 8, 7,   4, 19, 8, 7,   4, 14, 9, 14,  4, 19, 7, 7,   4, 14, 9, 30,  4, 14, 4, 14,  0, 0, 0, 0
+SFX_LOOK  = * - SfxTab          ; the title: up it goes
+        .byte 4, 31, 6, 4,   4, 26, 7, 4,   4, 20, 7, 4,   4, 15, 8, 4,   4, 12, 8, 4,   4, 9, 8, 8,   4, 9, 4, 8,   4, 9, 2, 10,   0, 0, 0, 0
 SFX_WIN2  = * - SfxTab          ; under it
         .byte 12, 19, 7, 14, 12, 15, 7, 14, 12, 19, 7, 21, 12, 9, 7, 30,  12, 9, 3, 14,  0, 0, 0, 0
 

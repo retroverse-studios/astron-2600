@@ -20,6 +20,10 @@ The whole chart, built 2026-12-23, after a sketch (`art/chart-sketch.png`):
 - Fire on a body opens its page, and fire there comes back.
 - No houses, no rising sign and no lines between planets. The first two need a birth time and place.
 
+## The title
+
+Built 2026-12-23. A stargazer looks through a telescope at dusk while the twelve signs go over, rising on the left and setting on the right. It pairs with NUMERON's fortune teller. Fire sends a rainbow up the sky, and then the date is asked for. Two minutes with nothing touched brings the title back, and the next person starts afresh.
+
 ## What needs a time of birth
 
 Everything but the Moon moves slowly enough that a date will usually do. The Moon spends about two and a half days in a sign, so on many dates it changes sign. Then its line takes turns, as in "MOON IN LEO" and "THEN IN VIRGO". The chart puts each body where it was at noon, Universal Time.
@@ -38,7 +42,7 @@ Built 2026-12-23. Michael agreed to two voices, warm and dry, as in NUMERON.
 - **The Sun.** The day of each month on which it changed sign, 1900 to 2099, comes from the app's engine (the Swiss Ephemeris) through `tools/sun_days.mjs`. It packs to 600 bytes. Days are in Universal Time, so a birthday the day before or after a cusp may belong to it, in some time zones. The cartridge does not say that yet.
 - **The rest: signs.** Lists of the days each changed sign, 1900 to 2099, from the same engine: 13K in all, 4K of it the Moon's 32,084 changes at a bit each. The signs are exact to the day.
 - **The rest: places.** Worked out on the console, from a small orbit for each planet and three waves for the Moon, fitted to the engine's places. The worst is under 3 degrees out, Mars. The chart's steps are 5 degrees, and every body is within one step on every day.
-- **The size.** It stays at 32K. The readings left one slice of 2K empty, for the title. Two people compared would need more room than that. A larger 3E cartridge may be trouble on a Harmony, by forum reports.
+- **The size.** It stays at 32K. The readings left one slice of 2K empty, and the title fills it. Two people compared will need a larger cartridge. Michael agreed on 2026-12-23 to make it bigger if it has to be. Forum reports say a larger 3E cartridge may be trouble on a Harmony, so try one there first.
 - **The licence.** The app is under the AGPL. This repository holds none of its code: the script asks the app for days, and the days are kept here. Check before publishing.
 
 ## Controls
@@ -51,4 +55,5 @@ As in NUMERON: the joystick and fire do everything, fire goes on, fire held for 
 2. The Moon, the planets and the whole chart. Built 2026-12-23, build 0.2.
 3. The readings, for each body and sign, opened from the chart. Built 2026-12-23, build 0.3.
 4. Two people compared. *Proposed.*
-5. The title screen, the manual, the box and the page.
+5. The title screen. Built 2026-12-23, build 0.4.
+6. The manual, the box and the page.

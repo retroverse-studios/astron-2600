@@ -14,7 +14,7 @@ all: $(ROM)
 $(GEN)/font.inc: tools/font.py $(KIT)/tools/make_font.py
 	@mkdir -p $(GEN)
 	$(PY) tools/font.py $@
-$(GEN)/pics.inc: tools/data.py tools/font.py tools/model.py tools/wheel.py tools/chart.py tools/readings.py tools/sky.py tools/sun_days.txt tools/sky_signs.txt tools/elements.json
+$(GEN)/pics.inc: tools/data.py tools/font.py tools/model.py tools/wheel.py tools/chart.py tools/title.py tools/readings.py tools/sky.py tools/sun_days.txt tools/sky_signs.txt tools/elements.json
 	@mkdir -p $(GEN)
 	$(PY) tools/data.py $(GEN)
 

@@ -27,13 +27,11 @@ CEN_TICKS = 28                  ; its middle
 SUN_TICKS = 28                  ; the Sun, moved
 
         SUBROUTINE
-AsInit  lda mon                 ; back from the chart? The date is still there
+AsInit  lda mon                 ; power on: to the title, which sets the first date
         bne .kept
-        lda #1                  ; the first date of all, 1 JAN 1980
-        sta day
-        sta mon
-        lda #80
-        sta yr
+        lda #3
+        sta nextroom
+        rts
 .kept   lda #8
         sta dw
         lda #$FF
@@ -109,7 +107,10 @@ Split   ldx #0
 ; ---------------------------------------------------------------- the frame
 ; Called twice a frame by the kit, with A = 0 when the controls are new.
         SUBROUTINE
-AsWork  cmp #0
+AsWork  ldx mon                 ; on the way to the title
+        bne .here
+        rts
+.here   cmp #0
         bne Units
         jsr Sound
         jsr Input
