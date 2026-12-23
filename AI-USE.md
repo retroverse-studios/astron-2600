@@ -13,6 +13,7 @@ Build 0.5, made on 2026-12-23: the title screen, the date, the wheel, the Sun la
 - **Text.** Wrote the words of the pages in both voices, from the common meanings of the signs and planets.
 - **Art and sound.** Drew the title's stargazer, the wheel, the signs and the lettering as shapes in a script, and chose the colours and sounds.
 - **Web page.** Wrote and built the page, and drew its picture from the title's own dots.
+- **Trailer.** Made with [Trailerwright](https://github.com/retroverse-studios/trailerwright): models wrote the words and the shot list, painted the pictures between the recorded scenes, made the music and spoke the narration.
 - **Tests.** Wrote the checks described below.
 
 More than one model may be used as the work goes on.

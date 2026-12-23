@@ -68,3 +68,5 @@ What was asked, what came back, what was turned down and why, in the order it ha
 **Public, 2026-12-23.** Michael: "Make it public." The licence question was checked first: the repository holds none of the app's code or the Swiss Ephemeris's, only dates, signs and fitted numbers.
 
 **The web page, 2026-12-23.** Michael asked for a landing page. It has the cartridge to play, and takes its colours from the title's dusk sky. The stargazer at the top is made from the title's own dots, with the twelve signs turning behind.
+
+**The trailer, 2026-12-23.** Michael thought the cartridge was ready for a card on the 2600 site like NUMERON's, and perhaps a trailer. The trailer is recorded from build 0.5: the sky of 13 July 1987, two of its pages, and a friend. The paintings, music and voice were made with generative AI models. A button in the page's first screen plays it in place of the stargazer.
