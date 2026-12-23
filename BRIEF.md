@@ -12,22 +12,24 @@ The positions are real astronomy. The meanings belong to the tradition, and noth
 
 Michael asked on 2026-12-23 whether a simplified chart could be drawn, perhaps as part of the final report. Yes, and the first piece has the wheel: twelve signs round a ring, with the Sun inside it. The dots of this display are close to square, so it is round.
 
-*Proposed* for the whole chart, sketched in `art/chart-sketch.png` by `tools/mock_chart.py`:
+The whole chart, built 2026-12-23, after a sketch (`art/chart-sketch.png`):
 
-- The wheel fills the screen, and the ten bodies go inside it, each with its own sign.
-- A row of the picture has one colour, so a planet cannot have a colour of its own beside another. The chart is a rainbow by rows, or one colour.
-- At this size planets near each other crowd. So the chart comes with a list, and the joystick steps through the planets: the one chosen blinks, and its name and sign are shown.
-- The chart opens the report. Each body then has its page or two.
+- One line of words, and a wheel under it that fills the rest of the screen. The ten bodies go inside, each with its own symbol.
+- They come out one at a time, each with a note, its sign's name, and its sign's colour over the whole wheel. When all are out, the wheel is a rainbow. A row of the picture has one colour, so a planet cannot have a colour of its own beside another.
+- The stick goes round them. The one chosen blinks. Where planets crowd, some symbols are moved, so the one chosen has a mark at the ring where it really was.
+- *Proposed:* the chart opens the report, and fire on a body opens its page.
 - No houses, no rising sign and no lines between planets. The first two need a birth time and place.
 
 ## What needs a time of birth
 
-Everything but the Moon moves slowly enough that a date will usually do. The Moon spends about two and a half days in a sign, so on many dates it changes sign. The cartridge would say so, as it does for the Sun on a cusp day.
+Everything but the Moon moves slowly enough that a date will usually do. The Moon spends about two and a half days in a sign, so on many dates it changes sign. Then its line takes turns, as in "MOON IN LEO" and "THEN IN VIRGO". The chart puts each body where it was at noon, Universal Time.
 
 ## The sums
 
 - **The Sun.** The day of each month on which it changed sign, 1900 to 2099, comes from the app's engine (the Swiss Ephemeris) through `tools/sun_days.mjs`. It packs to 600 bytes. Days are in Universal Time, so a birthday the day before or after a cusp may belong to it, in some time zones. The cartridge does not say that yet.
-- **The rest.** The same way: lists of when each changes sign. A rough guess for all of them is 20K to 40K, most of it the Moon. Not measured. NUMERON's fortunes took 12K, so a 64K cartridge is likely.
+- **The rest: signs.** Lists of the days each changed sign, 1900 to 2099, from the same engine: 13K in all, 4K of it the Moon's 32,084 changes at a bit each. The signs are exact to the day.
+- **The rest: places.** Worked out on the console, from a small orbit for each planet and three waves for the Moon, fitted to the engine's places. The worst is under 3 degrees out, Mars. The chart's steps are 5 degrees, and every body is within one step on every day.
+- **The size.** It stays at 32K, with four slices, 8K, free for the title and the readings. A larger 3E cartridge may be trouble on a Harmony, by forum reports.
 - **The licence.** The app is under the AGPL. This repository holds none of its code: the script asks the app for days, and the days are kept here. Check before publishing.
 
 ## Controls
@@ -36,8 +38,8 @@ As in NUMERON: the joystick and fire do everything, fire goes on, fire held for 
 
 ## Order of work
 
-1. The date, the wheel, and the Sun landing on its sign. Built 2026-12-23, build 0.1. Michael plays it and judges it before more is built.
-2. The Moon and the planets: measure the lists, then the whole chart. *Proposed.*
+1. The date, the wheel, and the Sun landing on its sign. Built 2026-12-23, build 0.1. Michael: "Looks great, please keep going."
+2. The Moon, the planets and the whole chart. Built 2026-12-23, build 0.2.
 3. The menu and the readings, for each body and sign. *Proposed.*
 4. Two people compared. *Proposed.*
 5. The title screen, the manual, the box and the page.

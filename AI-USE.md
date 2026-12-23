@@ -4,12 +4,12 @@ Some people in the Atari 2600 scene would rather not play or support work made w
 
 ## Where the project is
 
-Build 0.1, made on 2026-12-23: the date, the wheel, and the Sun landing on its sign.
+Build 0.2, made on 2026-12-23: the date, the wheel, the Sun landing on its sign, and the whole chart with the Moon and eight planets.
 
 ## What generative AI models did
 
-- **Design.** Wrote the brief, the journal and the README. Proposed the wheel, the Sun running round it, and both signs taking turns on a cusp day.
-- **Code.** Wrote the program in assembly, and the Python that makes its pictures. The date entry, the display and the copying routines come from our *NUMERON*, *Many Worlds* and the studio's lab kit, which were also written with generative AI models.
+- **Design.** Wrote the brief, the journal and the README. Proposed the wheel, the Sun running round it, both signs taking turns on a cusp day, and the planets coming out one at a time.
+- **Code.** Wrote the program in assembly, and the Python that makes its pictures and its lists of days. Worked out the sums that place the Moon and planets. The date entry, the display and the copying routines come from our *NUMERON*, *Many Worlds* and the studio's lab kit, which were also written with generative AI models.
 - **Art and sound.** Drew the wheel, the signs and the lettering as shapes in a script, and chose the colours and sounds.
 - **Tests.** Wrote the checks described below.
 
@@ -23,13 +23,14 @@ I am a long-time watcher of the 2600 scene who makes things with AI. I am not an
 
 ## What AI did not make
 
-Astrology itself, which is an old tradition with many authors, and its signs. The [Swiss Ephemeris](https://www.astro.com/swisseph/), which our app uses and which the Sun's days come from. The picture's method comes from the 2600's programmers over many years: the kit's documents say where. The [Stella](https://stella-emu.github.io/) emulator and the [dasm](https://dasm-assembler.github.io/) assembler, which the build uses.
+Astrology itself, which is an old tradition with many authors, and its signs. The [Swiss Ephemeris](https://www.astro.com/swisseph/), which our app uses and which the days each body changed sign come from. The sums for their places are fitted to it too. The picture's method comes from the 2600's programmers over many years: the kit's documents say where. The [Stella](https://stella-emu.github.io/) emulator and the [dasm](https://dasm-assembler.github.io/) assembler, which the build uses.
 
 ## How the work is checked
 
 - I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
-- `make test` runs the cartridge in a model of the console's processor. It asks the cartridge for the Sun's sign on every day from 1900 to 2099 and compares the answers with a Python copy of the rules. It enters 20 dates with the joystick, all twelve signs and several cusp days among them, and compares the wheel dot for dot with the Sun at each of its 72 places. It also checks every way back to the date, that pressing buttons at random breaks nothing, and that every frame is 262 lines.
+- `make test` runs the cartridge in a model of the console's processor. It asks the cartridge for the Sun's sign on every day from 1900 to 2099 and compares the answers with a Python copy of the rules. It enters 20 dates with the joystick, all twelve signs and several cusp days among them, and compares the wheel dot for dot with the Sun at each of its 72 places, and the whole chart as each body comes out and is chosen. It runs the sums for the Moon and planets on over 500 days. It also checks every way back to the date, that pressing buttons at random breaks nothing, and that every frame is 262 lines.
+- `make test-app` compares the Python copy of the sums with the app, for the Moon and eight planets on all 73,049 days. Every sign agrees, and every place is within one step of five degrees. The cartridge's own sums were compared with that copy once on about 6,000 days, and all agreed.
 - The Sun's days were compared once with a separate textbook formula. Of 2,400 changes of sign, nine came out a day apart, and each of those was within ten minutes of midnight.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/astron-2600/issues) or send a pull request.

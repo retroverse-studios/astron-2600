@@ -1,8 +1,10 @@
-; ASTRON for the Atari 2600: a birth date, and the sign the Sun was in.
+; ASTRON for the Atari 2600: a birth date, the sign the Sun was in, and the whole chart.
 ;
 ; Built on the lab kit (kit/KIT.md): a 3E cartridge of 2K ROM slices with 1K
 ; of RAM for a picture of 96 by 80 dots. The program is the kit's room 0, in
-; slice 0. Slices 1 and 2 are pictures, tables and words, made by tools/data.py.
+; slice 0; the whole chart is room 1, in slice 10, and the sums it asks for are
+; in slice 3. Slices 1 and 2 are pictures, tables and words, and 4 to 9 the
+; days each body changed sign, all made by tools/data.py.
 
         processor 6502
 
@@ -10,6 +12,10 @@ SLICES          = 16            ; 32K, most of it empty so far. Each slice is 2K
 SL_MENU         = 0             ; room 0: the program
 SL_PICS         = 1
 SL_WORDS        = 2
+SL_EPH          = 3             ; where a body was
+SL_LISTS        = 4             ; to 9: the days each changed sign
+SL_CHPIC        = 9             ; and the chart's wheel
+SL_CHART        = 10            ; room 1: the whole chart
 
 KIT_SCANLINES   = 1             ; a picture that does not flicker
 KIT_NO_MULTIPLY = 1
@@ -39,12 +45,47 @@ ZPEND
         org SL_PICS * $800
         rorg $F000
         include "pics.inc"
+        include "atan.inc"
+        include "listsp.inc"
         ECHO "slice 1, the pictures:", [$F800 - *]d, "bytes free"
 
         org SL_WORDS * $800
         rorg $F000
         include "words.inc"
+        include "listsw.inc"
         ECHO "slice 2, the words:", [$F800 - *]d, "bytes free"
+
+        org SL_EPH * $800
+        rorg $F000
+        include "ephem.inc"
+        ECHO "slice 3, the sums:", [$F800 - *]d, "bytes free"
+
+        org (SL_LISTS+0) * $800
+        rorg $F000
+        include "lists0.inc"
+        org (SL_LISTS+1) * $800
+        rorg $F000
+        include "lists1.inc"
+        org (SL_LISTS+2) * $800
+        rorg $F000
+        include "lists2.inc"
+        org (SL_LISTS+3) * $800
+        rorg $F000
+        include "lists3.inc"
+        org (SL_LISTS+4) * $800
+        rorg $F000
+        include "lists4.inc"
+        org SL_CHPIC * $800
+        rorg $F000
+        include "chart_wheel.inc"
+        include "lists5.inc"
+        ECHO "slice 9, the chart's wheel and lists:", [$F800 - *]d, "bytes free"
+
+        org SL_CHART * $800
+        rorg $F000
+        include "chart.inc"
+        include "listsc.inc"
+        ECHO "slice 10, the chart:", [$F800 - *]d, "bytes free"
 
         SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

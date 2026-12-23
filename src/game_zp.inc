@@ -10,25 +10,32 @@ low     = pDH+1                 ; the kernel's index of a column copy's bottom r
 rp      = r0                    ; and r1: where AsOr reads the picture
 
 ; The colour of every row of the screen, by zone. The kernel reads it.
-zc      ds 23
+zc      ds 26
 Z_WHEEL = 0                     ; 0-19: the wheel, three rows each, top first
 Z_HEAD  = 20                    ; the small line at the top
-Z_MID   = 21                    ; the middle line
-Z_UND   = 22                    ; the mark under it
+Z_MID   = 21                    ; the middle line, 21-24, three rows each
+Z_UND   = 25                    ; the mark under it
 
-state   ds 1                    ; 0 entering a date, 1 the Sun is running, 2 the answer
-field   ds 1                    ; the part of the date being changed: 0 day, 1 month, 2 year
+; What both rooms keep: the date, and the Sun's sign.
 day     ds 1                    ; the day asked for, 1-31
 mon     ds 1                    ; 1-12
 yr      ds 1                    ; 0-199: years since 1900
 eday    ds 1                    ; the day, no later than its month's last
+sign    ds 1                    ; the sign it was in, 0-11. On a cusp day, the one it moved into
+cusp    ds 1                    ; 1: it changed sign on that day
+stop    ds 1                    ; where it belongs on the wheel, 0-71
+; Two sounds at once: a step in SfxTab each, and frames left of it.
+sfx     ds 2
+sfxt    ds 2
+
+; Room 0's own.
+ROOM0
+state   ds 1                    ; 0 entering a date, 1 the Sun is running, 2 the answer
+field   ds 1                    ; the part of the date being changed: 0 day, 1 month, 2 year
 ydig    ds 4                    ; the year's digits
 rep     ds 1                    ; frames the stick has been held up or down
 hold    ds 1                    ; frames fire has been held
 ; The Sun.
-sign    ds 1                    ; the sign it was in, 0-11. On a cusp day, the one it moved into
-cusp    ds 1                    ; 1: it changed sign on that day
-stop    ds 1                    ; where it belongs on the wheel, 0-71
 shown   ds 1                    ; the sign on show: on a cusp day the two take turns
 at      ds 1                    ; where the Sun is now. $FF: not on the wheel
 next    ds 1                    ; and where it goes
@@ -44,6 +51,33 @@ dc      ds 1                    ; the middle of the wheel is to draw: 1 empty it
 ds_     ds 1                    ; the Sun is to move, from `at` to `next`
 flash   ds 1                    ; frames of white left
 turn    ds 1                    ; frames since the top line changed
-; Two sounds at once: a step in SfxTab each, and frames left of it.
-sfx     ds 2
-sfxt    ds 2
+ROOM0_END
+
+; Room 1's, the chart's, over them.
+        org ROOM0
+pos     ds 10                   ; where each symbol is drawn: its circle and stop, as CornerOf takes them
+sgn     ds 10                   ; its sign at the start of the day, and eflag
+body    ds 1                    ; the body at work, 0 the Sun to 9 Pluto. 10: the chart is done
+estep   ds 1                    ; ephem.inc's next piece. $FF: it has finished
+estop   ds 1                    ; the body's place, 0-71
+esun    ds 2                    ; the Sun's angle on its circle
+en      ds 2                    ; the day, in its block of 16 years
+eb      ds 1                    ; the block
+esign   ds 1
+eflag   ds 1
+work    ds 14                   ; ephem.inc's, and then a symbol's dots, shifted, two columns of 7
+ex      = work
+ey      = work+2
+ea      = work+4
+em      = work+6
+esv     = work+8
+ecum    = ex
+eodd    = ey
+cstep   ds 1                    ; what the chart does next
+cw      ds 1                    ; frames to wait; then, how long a line has been up
+cl      ds 1                    ; halves of the line to draw
+csel    ds 1                    ; the body chosen. $FF: none
+cturn   ds 1                    ; which of its lines is up
+ROOM1_END
+dots    = work                  ; the shifted dots
+cfast   = day                   ; fire was pressed: no waiting. The day is put back on the way out

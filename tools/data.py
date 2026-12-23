@@ -13,7 +13,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from font import cells  # noqa: E402
 from model import FIRST, SIGNS, STOPS, packed  # noqa: E402
-import wheel  # noqa: E402
+import chart, sky, wheel  # noqa: E402, E401
 
 # The middle line's letters: 7 dots by 5, each row drawn twice.
 MED = {
@@ -45,7 +45,8 @@ MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
 
 # Every line of small words, centred.
 WORDS = [("BORN", "WHEN WERE YOU BORN?"), ("HELP1", "UP, DOWN  CHANGE IT"), ("HELP2", "LEFT, RIGHT  MOVE"), ("HELP3", "FIRE  GO ON"),
-         ("SPIN", "WHERE WAS THE SUN?"), ("SUNIN", "THE SUN WAS IN"), ("CUSP", "A CUSP DAY! TWO SIGNS"), ("AGAIN", "FIRE: ANOTHER DATE")]
+         ("SPIN", "WHERE WAS THE SUN?"), ("SUNIN", "THE SUN WAS IN"), ("CUSP", "A CUSP DAY! TWO SIGNS"), ("CHART", "FIRE: YOUR WHOLE SKY")]
+CHART_WORDS = ["YOUR SKY THAT DAY", "STICK: LOOK ROUND IT", "FIRE: ANOTHER DATE"]
 
 
 def med(ch):
@@ -80,6 +81,47 @@ def table_(f, name, exprs):
             f.write("        .byte " + ",".join(f"{op}({e})" for e in exprs[i:i + 12]) + "\n")
 
 
+def lists(out, room):
+    """The days each body changed sign. They fill slices 4 to 8 and what is left of 9, after the
+    chart's wheel; the rest goes in the ends of slices 2, 1 and 10. A list may not cross from one
+    slice to the next. eph_tables.inc says where each starts."""
+    bins = [(f"Lists{i}", f"[SL_LISTS+{i}]", 2048) for i in range(5)]
+    bins += [("Lists5", "[SL_LISTS+5]", 2048 - 10 * chart.ROWS), ("ListsW", "SL_WORDS", room), ("ListsP", "SL_PICS", 380), ("ListsC", "SL_CHART", 380)]
+    todo = sorted(((len(s), b, k) for b in sky.STREAMS for k, s in enumerate(sky.STREAMS[b])), reverse=True)
+    held, where = [[] for _ in bins], {}
+    for n, b, k in todo:
+        i = next(i for i, s in enumerate(held) if len(s) + n <= bins[i][2])
+        where[b, k] = i, len(held[i])
+        held[i] += sky.STREAMS[b][k]
+    for i, (label, _, _) in enumerate(bins):
+        with open(os.path.join(out, label.lower() + ".inc"), "w") as f:
+            f.write(f"; made by tools/data.py from tools/sky.py. Do not edit.\n{label}\n")
+            bytes_(f, held[i])
+    with open(os.path.join(out, "chart_wheel.inc"), "w") as f:
+        f.write("; made by tools/data.py from tools/chart.py. Do not edit.\nChartPic\n")
+        bytes_(f, columns([row[8:88] for row in chart.base()]))
+    with open(os.path.join(out, "atan.inc"), "w") as f:
+        f.write("; made by tools/data.py from tools/sky.py. Do not edit.\nAtanTab\n")
+        bytes_(f, sky.ATAN)
+    with open(os.path.join(out, "eph_tables.inc"), "w") as f:
+        f.write("; made by tools/data.py from tools/sky.py. Do not edit.\n")
+        at = [where[b, k] for b in sky.STREAMS for k in range(sky.BLOCKS)]
+        for name, e in (("ListLo", [f"<[{bins[i][0]}+{o}]" for i, o in at]), ("ListHi", [f"[[>[{bins[i][0]}+{o}]]&7]|[{bins[i][1]}*8]" for i, o in at])):
+            f.write(name + "\n")
+            for j in range(0, len(e), 6):
+                f.write("        .byte " + ", ".join(e[j:j + 6]) + "\n")
+        for name, k, shift in (("RowLo", 0, 0), ("RowHi", 0, 8), ("BlockLo", 1, 0), ("BlockHi", 1, 8), ("Day0", 2, 0), ("Day1", 2, 8), ("Day2", 2, 16)):
+            f.write(name + "\n")
+            bytes_(f, [r[k] >> shift & 255 for r in sky.ROWS])
+        for name, k, shift in (("OrbWLo", 0, 0), ("OrbWHi", 0, 8), ("OrbE", 1, 0), ("OrbA", 2, 0), ("OrbS", 3, 0), ("OrbXLo", 4, 0), ("OrbXHi", 4, 8), ("OrbYLo", 5, 0), ("OrbYHi", 5, 8)):
+            f.write(name + "\n")
+            bytes_(f, [o[k] >> shift & 255 for o in sky.ORBITS.values()])
+        for i, w in enumerate(sky.WAVES):
+            f.write(f"WAVE{i} = {w}\n")
+        f.write("SineTab\n")
+        bytes_(f, sky.SINE)
+
+
 def main(out):
     with open(os.path.join(out, "pics.inc"), "w") as f:
         f.write("; made by tools/data.py from tools/wheel.py and tools/sun_days.txt. Do not edit.\nWheel\n")
@@ -101,6 +143,19 @@ def main(out):
         f.write("Words\n")
         for _, text in WORDS:
             bytes_(f, [ord(c) for c in line(text)])
+        f.write("HalfLine\n")           # 12 letters each: see ChLine in src/chart.inc
+        half = [cells(b + " IN").rjust(12) for b in sky.BODIES] + ["THEN IN".rjust(12)] + [cells(" " + s).ljust(12) for s in SIGNS]
+        half += [h for w in CHART_WORDS for h in (line(w)[:12], line(w)[12:])]
+        assert all(len(h) == 12 for h in half), half
+        for h in half:
+            bytes_(f, [ord(c) for c in h])
+    lists(out, 2048 - 10 * len(MED_ORDER) - 24 * len(WORDS) - 12 * len(half))
+    with open(os.path.join(out, "chart_pics.inc"), "w") as f:
+        f.write("; made by tools/data.py from tools/chart.py. Do not edit.\nAcross\n")
+        bytes_(f, [chart.CX - 4 + v for ring in chart.ACROSS for v in ring])
+        f.write("Symbols\n")
+        for name in sky.BODIES + ["MARK"]:
+            bytes_(f, [int(r.replace("#", "1").replace(".", "0") + "0", 2) for r in reversed(chart.PICS[name])])
     with open(os.path.join(out, "tables.inc"), "w") as f:
         f.write("; made by tools/data.py. Do not edit.\n")
         for i, (name, _) in enumerate(WORDS):

@@ -3,8 +3,8 @@
 ; Three states. Entering a date: up and down change the day, month or year,
 ; left and right move between them, fire goes on. The Sun runs round the wheel
 ; and slows down: fire hurries it. The answer: the sign it stopped in, or on a
-; cusp day two, taking turns. Fire asks for another date; held, it does so from
-; anywhere, as RESET and SELECT do. The date entry is NUMERON's.
+; cusp day two, taking turns. Fire goes on to the whole chart, chart.inc. Held, it
+; goes back to the date from anywhere, as RESET and SELECT do. The date entry is NUMERON's.
 ;
 ; tools/model.py has the same rules in Python, tools/wheel.py the wheel.
 ;
@@ -27,12 +27,14 @@ CEN_TICKS = 28                  ; its middle
 SUN_TICKS = 28                  ; the Sun, moved
 
         SUBROUTINE
-AsInit  lda #1                  ; the first date of all, 1 JAN 1980
+AsInit  lda mon                 ; back from the chart? The date is still there
+        bne .kept
+        lda #1                  ; the first date of all, 1 JAN 1980
         sta day
         sta mon
         lda #80
         sta yr
-        lda #8
+.kept   lda #8
         sta dw
         lda #$FF
         sta at
@@ -485,7 +487,9 @@ SlowW   .byte 0, 1, 3, 6, 10, 16
         SUBROUTINE
 Answer  bit btnNew
         bpl .on
-        jmp EnterDate
+        lda #1                  ; to the chart
+        sta nextroom
+        rts
 .on     inc turn
         lda turn
         cmp #150
@@ -504,8 +508,8 @@ Answer  bit btnNew
 .put    stx shown
         jsr Show
 .head   lda head
-        ldx #W_AGAIN
-        cmp #W_AGAIN
+        ldx #W_CHART
+        cmp #W_CHART
         bne .h
         ldx #W_SUNIN
         lda cusp
@@ -565,10 +569,13 @@ Colours lda flash
         ora #$0C
         bne .m
 .white  lda #$0E
-.m      sta zc+Z_MID
+.m      ldx #3
+.z      sta zc+Z_MID,x
+        dex
+        bpl .z
         rts
 .date   lda #$0E
-        sta zc+Z_MID
+        jsr .m
         lda frame
         and #$10
         beq .on

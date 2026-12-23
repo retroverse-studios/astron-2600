@@ -14,7 +14,7 @@ all: $(ROM)
 $(GEN)/font.inc: tools/font.py $(KIT)/tools/make_font.py
 	@mkdir -p $(GEN)
 	$(PY) tools/font.py $@
-$(GEN)/pics.inc: tools/data.py tools/font.py tools/model.py tools/wheel.py tools/sun_days.txt
+$(GEN)/pics.inc: tools/data.py tools/font.py tools/model.py tools/wheel.py tools/chart.py tools/sky.py tools/sun_days.txt tools/sky_signs.txt tools/elements.json
 	@mkdir -p $(GEN)
 	$(PY) tools/data.py $(GEN)
 
@@ -26,10 +26,14 @@ test: $(ROM)
 	$(PY) $(KIT)/tools/vendor.py --check .
 	$(PY) tests/test_game.py
 
-# The days the Sun changed sign, again from the ASTRON app's own engine.
+# The days the Sun changed sign, and every other body's sign and place on every
+# day, against the ASTRON app's own engine. tools/fit_sky.py makes their lists.
 # Needs Node, and the app's repository, built, beside this one.
 test-app:
+	@mkdir -p build
 	node tools/sun_days.mjs | cmp - tools/sun_days.txt && echo "sun_days.txt is what the app says"
+	node tools/sky_app.mjs build/sky.bin
+	$(PY) tools/check_sky.py build/sky.bin
 
 .PHONY: all test test-app
 .DELETE_ON_ERROR:

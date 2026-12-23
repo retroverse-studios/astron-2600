@@ -6,11 +6,14 @@ Drives the ROM in the kit's cycle-exact 6507. The cartridge's own look-up is
 run for every day from 1900 to 2099. Then a set of dates is entered with the
 joystick, all twelve signs and cusp days among them, and what is read off the
 screen is compared: the date, the wheel dot for dot with the Sun at every
-stop, the sign's name and its picture, and the colour. Then the ways back,
+stop, the sign's name and its picture, and the colour. Then the whole chart,
+as each of the ten bodies comes out, dot for dot, and as the stick goes round
+them. The chart's sums are run by themselves for more days, against
+tools/sky.py, which tools/check_sky.py holds against the app. Then the ways back,
 the ends of months, buttons at random, and the checks every kit cartridge
 owes: every frame 262 lines, no stray read or write, the stack clear.
 """
-import calendar, functools, os, random, sys
+import calendar, datetime, functools, os, random, sys
 from concurrent.futures import ProcessPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,7 +23,7 @@ from labtest import Lab, report                 # noqa: E402
 from data import MED, MONTHS, columns, med               # noqa: E402
 from font import G, uncells                     # noqa: E402
 from model import DAYS, SIGNS, STOPS, sun       # noqa: E402
-import wheel                                    # noqa: E402
+import chart, sky, wheel                        # noqa: E402, E401
 
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
 MEDIUM = {tuple(map(tuple, med(ch))): ch for ch in reversed(MED)}     # reversed: 0 and O are one shape, read as 0
@@ -45,7 +48,7 @@ def picture(stop=None, sign=None):
 
 class Game(Lab):
     def frame(self, *a, **k):
-        assert self.n < 6000, "a test has lost its way"
+        assert self.n < 9000, "a test has lost its way"
         super().frame(*a, **k)
 
     def grid(self):
@@ -127,6 +130,57 @@ def shown(y, m, d):
     return a
 
 
+SKY = ("esign", "eflag", "estop")
+
+
+def sums(dates):
+    """ephem.inc by itself: every body on each date, and how long its longest piece takes."""
+    g = Quick(ROM, SYM)
+    g.frames(30)
+    m, sym, wrong, longest = g.m, g.sym, [], 0
+    ram = lambda v: sym[v] & 0x7F
+    back = sym["Return"]
+    need = sym["EPH_TICKS"] * 64
+
+    def run():
+        nonlocal longest
+        for _ in range(60):
+            if m.ram[ram("estep")] == 0xFF:
+                return
+            m.push(back - 1 >> 8)
+            m.push(back - 1 & 0xFF)
+            m.pc, t = sym["FarEph"], m.clk
+            while m.pc & 0x1FFF != back & 0x1FFF:
+                m.step()
+            longest = max(longest, m.clk - t)
+        raise AssertionError("the sums do not end")
+    for y, mo, d in dates:
+        m.ram[ram("yr")], m.ram[ram("mon")], m.ram[ram("eday")] = y - 1900, mo, d
+        m.ram[ram("estep")] = sym["ES_DATE"]
+        run()
+        for i, b in enumerate(sky.BODIES[1:], 1):
+            m.ram[ram("body")], m.ram[ram("estep")] = i, 0
+            run()
+            got = tuple(m.ram[ram(v)] for v in SKY)
+            sign, step, stop = sky.body(b, y, mo, d)
+            if got != (sign, {0: 0, 1: 0x10, -1: 0x30}[step], stop):
+                wrong.append((y, mo, d, b, got, (sign, step, stop)))
+    return wrong, longest, need
+
+
+def days(n):
+    """Dates to try the sums on: the ends of each block and of February, the Moon's odd days, and n at random."""
+    out = {(y, m, d) for y in range(1900, 2100) for m, d in ((1, 1), (12, 31)) if y % 16 in (11, 12)} | {(1900, 2, 28), (1900, 3, 1), (2000, 2, 29), (2099, 12, 31)}
+    start = datetime.date(1900, 1, 1)
+    moon = [d for d, _ in sky.EVENTS["MOON"]]
+    odd = [a + k for a, b in zip(moon, moon[1:]) if b - a == 1 for k in (-1, 0, 1, 2)]
+    rnd = random.Random(12)
+    for k in odd + [rnd.randrange(73049) for _ in range(n)]:
+        t = start + datetime.timedelta(k)
+        out.add((t.year, t.month, t.day))
+    return sorted(out)
+
+
 def lookup():
     """The cartridge's Lookup, called for every day of 200 years."""
     g = Quick(ROM, SYM)
@@ -149,6 +203,64 @@ def lookup():
                 if got != sun(y, mo, d):
                     wrong.append((y, mo, d, got))
     return [(not wrong and n == 73049, f"the sign, the cusp and the place on the wheel for all {n} days {wrong[:3]}")]
+
+
+def whole(g, date, expect):
+    """The whole chart: each body as it comes out, and then round them with the stick."""
+    places = chart.sky(*date)
+    stops = [s for _, _, s in places]
+    g.frames(12)
+    expect("in the chart", g.z("room") == 1)
+    out = -1
+
+    def line(b, then=False):
+        sign, step, _ = places[b]
+        words, s = ("THEN", (sign + step) % 12) if then else (sky.BODIES[b], sign)
+        return f"{words} IN {SIGNS[s]}", s
+
+    def is_up(b, then=False):
+        words, s = line(b, then)
+        expect(f"the line reads {g.top()!r}, not {words}", g.top() == words.replace("O", g.top()[words.find("O")]) if "O" in words else g.top() == words)
+        expect(f"the colour for {words}", all(g.z("zc", i) & 0xF0 == HUE[s] for i in range(26) if i != 20))
+    if date[2] % 4 == 0:
+        g.press(fire=True)                      # hurry
+    for n in range(1500):
+        if g.z("cstep") == 5:
+            break
+        g.frame()
+        if g.z("cstep") == 4 and not g.z("cl") and g.z("body") != out:
+            out = g.z("body")
+            g.frame()
+            if g.z("cstep") != 5:               # hurried, the last one's line is gone at once
+                is_up(out)
+            grid, _ = chart.drawn(stops[:out + 1])
+            expect(f"the chart with {out + 1} on it", g.grid()[6:] == grid)
+    expect(f"only {out + 1} bodies came out", out == 9)
+    g.frames(6)
+    expect(f"the chart's words, {g.top()}", g.top() == "YOUR SKY THAT DAY")
+    g.frames(150)
+    expect(f"the chart's words, {g.top()}", g.top() == "STICK: LOOK ROUND IT")
+    g.frames(150)
+    expect(f"the chart's words, {g.top()}", g.top() == "FIRE: ANOTHER DATE")
+    at = None
+    for k in range(13 if date in CASES[:4] else 3):         # all the way round, and back, on a few
+        stick = "RRDRDRRRRRRLU"[k]
+        at = (0 if at is None else (at + 1) % 10) if stick in "RD" else (at - 1) % 10
+        g.press(stick)
+        g.frames(8)
+        is_up(at)
+        seen = []
+        for off in (False, True, False):
+            while (g.z("cw") % 32 >= 20) != off:
+                g.frame()
+            g.frames(3)
+            seen.append(g.grid()[6:] == chart.drawn(stops, at, off)[0])
+        expect(f"{sky.BODIES[at]} chosen, blinking: {seen}", all(seen))
+        g.frames(150 - g.z("cw") + 8)
+        is_up(at, places[at][1] != 0)
+        if places[at][1]:
+            g.frames(150)
+            is_up(at)
 
 
 def played(date):
@@ -190,9 +302,11 @@ def played(date):
     g.frames(40)
     answer(sign, first)
     g.frames(150)
-    answer((sign - 1) % 12 if cusp else sign, "FIRE: ANOTHER DATE")
+    answer((sign - 1) % 12 if cusp else sign, "FIRE: YOUR WHOLE SKY")
     g.frames(150)
     answer(sign, first)
+    g.press(fire=True)
+    whole(g, date, expect)
     how = d % 3
     if how == 0:
         g.press(fire=True)
@@ -200,8 +314,9 @@ def played(date):
         g.press(reset=True)
     else:
         g.press(select=True)
+    g.frames(12)
     g.settle()
-    expect("back to the date", g.z("state") == 0 and g.middle() == shown(y, m, d) and g.shows(picture()))
+    expect("back to the date", g.z("room") == 0 and g.z("state") == 0 and g.middle() == shown(y, m, d) and g.shows(picture()) and not any(v for row in g.grid()[18:20] for v in row[88:]))
     out = [(not wrong, f"{y}-{m:02d}-{d:02d} {'CUSP ' if cusp else ''}{SIGNS[sign]}: {n} frames to the answer {wrong[:4]}")]
     rest = []
     g.finish(rest)
@@ -234,14 +349,35 @@ def odds():
         g.frame(fire=True)
     g.frames(20)
     out.append((g.z("state") == 0, "holding fire while the Sun runs goes back to the date"))
+    for back in ("reset", "select"):
+        g.enter(1900, 2, 28)
+        g.press(fire=True)
+        g.frames(4)
+        g.press(fire=True)
+        while g.z("state") != 2:
+            g.frame()
+        g.press(**{back: True})
+        g.settle()
+        out.append((g.z("state") == 0, f"{back.upper()} goes back from the answer to the date"))
+    g.enter(1900, 2, 28)
+    g.press(fire=True)
+    while g.z("state") != 2:
+        g.frame()
+    g.press(fire=True)
+    g.frames(60)
+    g.press(select=True)
+    g.frames(12)
+    g.settle()
+    out.append((g.z("room") == 0 and g.middle() == shown(1900, 2, 28), "SELECT while the chart is filling goes back to the date"))
     rnd = random.Random(7)
     for _ in range(700):
         k = rnd.random()
         for _ in range(rnd.choice((1, 2, 3, 9))):
             g.frame(rnd.choice(("", "U", "D", "L", "R")), k < .3, .3 < k < .32, .32 < k < .34)
     g.frames(20)
-    if g.z("state"):
+    if g.z("room") or g.z("state"):
         g.press(reset=True)
+        g.frames(12)
     g.settle()
     out.append((g.shows(picture()), "after buttons at random, the date and a clean wheel"))
     g.finish(out)
@@ -255,6 +391,12 @@ CASES += [(1961 + i, (i + 3) % 12 + 1, 8) for i in set(range(12)) - {sun(*c)[0] 
 if __name__ == "__main__":
     with ProcessPoolExecutor(int(os.environ.get("JOBS", 6))) as pool:
         a, b = pool.submit(lookup), pool.submit(odds)
+        some = days(int(os.environ.get("DAYS", 400)))
+        c = [pool.submit(sums, some[i::12]) for i in range(12)]
         results = sum(pool.map(played, CASES), []) + b.result() + a.result()
+        c = [f.result() for f in c]
+    wrong, longest, need = sum((w for w, _, _ in c), []), max(t for _, t, _ in c), c[0][2]
+    results.append((not wrong, f"the sums: nine bodies on {len(some)} days {wrong[:3]}"))
+    results.append((longest <= need, f"their longest piece takes {longest} cycles, and asks for {need}"))
     results.append(({sun(*c)[0] for c in CASES} == set(range(12)), "every sign was played"))
     report(results)

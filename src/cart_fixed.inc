@@ -6,14 +6,17 @@
 ;   AsKernel  the picture, with a colour for every row, in scanlines
 ;   AsCol     a column of a picture, from a data slice to the RAM
 ;   AsOr      the same, added to what is there
+;   AsXor     seven bytes that turn dots over
+;   FarEph    a piece of ephem.inc's sums
 ;   AsStr     words from a data slice to the picture
 ;   AsPut     one byte to the picture
+;   GetPlace  a body's place on the chart
 ;   Peek      one byte of a data slice
 ;   Sound, Play0, Play1   the two voices
 
 ; The zone of each row, by the kernel's index: 79 - row.
-; Rows 0-5 the top line; 6-17 the middle line; 18-19 the mark; 20-79 the
-; wheel, in 20 zones of three rows.
+; Rows 0-5 the top line; 6-17 the middle line, in four zones; 18-19 the mark;
+; 20-79 the wheel, in 20 zones of three rows.
         IF >* != >(* + 79)
             ALIGN 256
         ENDIF
@@ -24,7 +27,10 @@ ZoneOf
 .z      SET .z - 1
         REPEND
         ds 2, Z_UND
-        ds 12, Z_MID
+        ds 3, Z_MID+3
+        ds 3, Z_MID+2
+        ds 3, Z_MID+1
+        ds 3, Z_MID
         ds 6, Z_HEAD
         IF >ZoneOf != >(ZoneOf + 79)
             ECHO "ZoneOf crosses a page: the kernel's ldx would take a cycle more"
@@ -139,6 +145,37 @@ AsOr    lda ColWLo,x
         bpl .c
         jmp AsBack
 
+; AsXor: seven bytes from sptr, in the zero page, turn over the dots of column X.
+        SUBROUTINE
+AsXor   lda ColWLo,x
+        clc
+        adc low
+        sta wp
+        sta rp
+        lda ColWHi,x
+        sta wp+1
+        and #$FB
+        sta rp+1
+        lda #RAM_PIC
+        sta $3E
+        ldy #6
+.c      lda (sptr),y
+        eor (rp),y
+        sta (wp),y
+        dey
+        bpl .c
+        jmp AsBack
+
+; FarEph: a piece of the work of slice 3, for the chart.
+FarEph  lda #SL_EPH
+        sta curslice
+        sta $3F
+        jsr EphStep
+        lda #SL_CHART
+        sta curslice
+        sta $3F
+        rts
+
 ; AsStr: tlen characters from tptr, in slice dslice, at tcol, trow. DrawStr
 ; puts curslice back after every pair, so for this call curslice is dslice.
         SUBROUTINE
@@ -164,6 +201,13 @@ AsPut   pha
         sta $3E
         pla
         sta (wp),y
+        jmp AsBack
+
+; GetPlace: Y = body X's place, from the spare corner where the chart keeps it.
+GetPlace
+        lda #RAM_PIC
+        sta $3E
+        ldy COL2+81,x
         jmp AsBack
 
 ; Peek: A = the byte at sptr,Y in slice dslice. Changes X.
