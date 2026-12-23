@@ -67,4 +67,4 @@ As in NUMERON: the joystick and fire do everything, fire goes on, fire held for 
 4. Two people compared. Built 2026-12-23, build 0.5.
 5. The title screen. Built 2026-12-23, build 0.4.
 6. The web page. Built 2026-12-23.
-7. The manual and the box.
+7. The manual, the box and the labels. Made 2026-12-24.

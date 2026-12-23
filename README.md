@@ -30,6 +30,8 @@ It plays in your browser at [astron-2600.retroverse.studio](https://astron-2600.
 - **You and a friend.** Enter their date. Then the Sun, Moon, Mercury, Venus and Mars of you both come up in pairs, with a line between them, and last all five lines at once. The stick goes round them, and fire opens the page about one. Hold fire for what next.
 - RESET and SELECT go back to a new date.
 
+[`MANUAL.md`](MANUAL.md) is the manual. It is on the site too, [to read or print](https://astron-2600.retroverse.studio/manual.html), with [the box and labels](https://astron-2600.retroverse.studio/#print).
+
 ## Build
 
 Needs dasm and Python 3.11 or later. `make` builds it and `make test` checks it. `make test-app` compares every body on every day with the ASTRON app (Node, and the app's repository, built, beside this one).

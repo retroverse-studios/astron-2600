@@ -1,6 +1,8 @@
 {
   "repo": "https://github.com/retroverse-studios/astron-2600",
   "pages": [
+    { "from": "MANUAL.md", "to": "manual.html", "toc": 2, "pdf": true,
+      "description": "The manual for ASTRON, an astrology toy for the Atari 2600: the controls, the signs and planets, how the cartridge finds them, and a short history of looking up." },
     { "from": "AI-USE.md", "to": "ai-use.html" },
     { "from": "JOURNAL.md", "to": "journal.html" },
     { "from": "BRIEF.md", "to": "brief.html" },

@@ -35,11 +35,13 @@ test-app:
 	node tools/sky_app.mjs build/sky.bin
 	$(PY) tools/check_sky.py build/sky.bin
 
-# The web page's ROM and document pages, in site/. Needs pandoc and the studio's
+# The box, labels, ROM and document pages of the web page, in site/. Needs
+# Pillow, pandoc, Chrome and the studio's
 # landing-kit beside this folder. The paintings are in art/, and
 # art/README.md says how they were made.
 site: $(ROM)
 	cp $(ROM) site/$(NAME).bin
+	$(PY) tools/compose_print.py site/print
 	node ../landing-kit/pages.mjs
 	node ../landing-kit/pages.mjs check
 

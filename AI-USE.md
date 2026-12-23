@@ -13,6 +13,7 @@ Build 0.5, made on 2026-12-23: the title screen, the date, the wheel, the Sun la
 - **Text.** Wrote the words of the pages in both voices, from the common meanings of the signs and planets.
 - **Art and sound.** Drew the title's stargazer, the wheel, the signs and the lettering as shapes in a script, and chose the colours and sounds.
 - **Web page.** Wrote and built the page. An image model painted its two pictures from written descriptions, which are in [the notes on the art](art/README.md).
+- **Manual, box and labels.** Wrote the manual, and looked up its history in the sources it lists. An image model painted the box, and a script sets the lettering.
 - **Trailer.** Made with [Trailerwright](https://github.com/retroverse-studios/trailerwright): models wrote the words and the shot list, painted the pictures between the recorded scenes, made the music and spoke the narration.
 - **Tests.** Wrote the checks described below.
 
@@ -20,7 +21,7 @@ More than one model may be used as the work goes on.
 
 ## What I did
 
-I brought the idea of numerology and astrology cartridges, from our apps NUMERON and ASTRON. I agreed to the order of work and the name. I asked for a simplified chart, perhaps as part of the final report. I agreed to the pages and their two voices, to a stargazer for the title, to comparing two people, and to a larger cartridge for it.
+I brought the idea of numerology and astrology cartridges, from our apps NUMERON and ASTRON. I agreed to the order of work and the name. I asked for a simplified chart, perhaps as part of the final report. I agreed to the pages and their two voices, to a stargazer for the title, to painted pictures in place of drawn ones, to comparing two people, and to a larger cartridge for it.
 
 I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine.
 
