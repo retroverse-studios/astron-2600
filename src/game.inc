@@ -54,7 +54,7 @@ EnterDate
         lda #1
         sta ds_
         sta dc
-        ldx #W_BORN
+        jsr Whose
         jsr SetHead
 ; NewDate: the day no later than its month's last, the year's digits, and draw.
 NewDate jsr LastDay
@@ -67,6 +67,16 @@ NewDate jsr LastDay
         sta dm
         lda #1
         sta du
+        rts
+
+; Whose: the question for the top line in X. Zero flag: it is not a friend's date.
+Whose   ldx #K_FRIEND
+        jsr GetPlace
+        ldx #W_BORN
+        tya
+        beq .w
+        ldx #W_FRIEND
+.w      cpx #W_BORN
         rts
 
 SetHead stx head                ; the top line's words are X
@@ -158,7 +168,7 @@ Units   lda dc
         SUBROUTINE
 Input   lda btnNew
         and #$03                ; RESET or SELECT: back to the date
-        bne .date
+        bne .back
         bit btn                 ; and so does fire, held for a second
         bmi .held
         lda #0
@@ -168,8 +178,13 @@ Input   lda btnNew
         lda hold
         cmp #60                 ; just once: it may still be held when it gets there
         bne .run
-        lda state
+.back   lda state
+        bne .date
+        jsr Whose               ; from a friend's date, to what else there is to do
         beq .run
+        lda #4
+        sta nextroom
+        rts
 .date   jmp EnterDate
 .run    ldx state
         beq .enter
@@ -182,10 +197,13 @@ Input   lda btnNew
         cmp #150
         bcc DateInput
         ldx head
-        inx
+        cpx #W_FRIEND
+        bne .i
+        ldx #W_BORN
+.i      inx
         cpx #W_HELP3+1
         bcc .h
-        ldx #W_BORN
+        jsr Whose
 .h      jsr SetHead
         jmp DateInput
 
@@ -281,109 +299,14 @@ DateMin .byte 1, 1, 0
 DateMax .byte 31, 12, 199
 MonLen  .byte 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31
 
-; ---------------------------------------------------------------- where the Sun was
-; Lookup: sign, cusp and stop, from yr, mon and eday. The table has two bits
-; for each month: how many days after SunFirst the Sun changed sign.
-        SUBROUTINE
-Lookup  lda yr                  ; three bytes a year
-        sta bi
-        lda #0
-        sta bj
-        lda yr
-        asl
-        rol bj
-        clc
-        adc bi
-        bcc .n
-        inc bj
-.n      clc
-        adc #<SunDays
-        sta sptr
-        lda bj
-        adc #>SunDays
-        sta sptr+1
-        lda #SL_PICS
-        sta dslice
-        ldx mon
-        dex
-        txa
-        lsr
-        lsr
-        tay                     ; four months a byte
-        txa
-        and #3
-        sta bk
-        jsr Peek
-        ldx bk
-        beq .got
-.s      lsr
-        lsr
-        dex
-        bne .s
-.got    and #3
-        ldx mon
-        clc
-        adc SunFirst-1,x
-        sta bi                  ; the day it changed
-        txa                     ; January's new sign is Aquarius: the month and 9, less any twelve
-        clc
-        adc #9
-.m      cmp #12
-        bcc .new
-        sbc #12
-        bcs .m
-.new    sta sign
-        asl
-        sta bj
-        asl
-        adc bj
-        sta stop                ; the line where the sign begins, six stops a sign
-        lda #0
-        sta cusp
-        lda eday
-        sec
-        sbc bi
-        beq .cusp
-        bcc .before
-        ldx #0                  ; after it: a stop for every six days
-.a      inx
-        sbc #6
-        beq .ad
-        bcs .a
-.ad     txa
-        clc
-        adc stop
-        sta stop
-        rts
-.cusp   inc cusp
-        rts
-.before eor #$FF                ; before it: the days still to go, less one
-        ldx #1
-.b      cmp #6
-        bcc .bd
-        sbc #6
-        inx
-        bne .b
-.bd     stx bj
-        dec sign
-        bpl .ok
-        lda #11
-        sta sign
-.ok     lda stop
-        bne .t
-        lda #STOPS
-.t      sec
-        sbc bj
-        sta stop
-        rts
-
 ; ---------------------------------------------------------------- the Sun runs
 ; StartSun: from the line before Aries, twice round and on to where it belongs.
         SUBROUTINE
 StartSun
         lda eday
         sta day
-        jsr Lookup
+        lda #SL_LOOK            ; menu.inc's Lookup: sign, cusp and stop
+        jsr FarGo
         lda #ST_SUN
         sta state
         lda #0
@@ -488,7 +411,11 @@ SlowW   .byte 0, 1, 3, 6, 10, 16
         SUBROUTINE
 Answer  bit btnNew
         bpl .on
-        lda #1                  ; to the chart
+        jsr Whose               ; to the chart, or to the two of you
+        beq .one
+        lda #4
+.one    clc
+        adc #1
         sta nextroom
         rts
 .on     inc turn
@@ -509,10 +436,17 @@ Answer  bit btnNew
 .put    stx shown
         jsr Show
 .head   lda head
-        ldx #W_CHART
         cmp #W_CHART
+        bcs .sun                ; and W_PAIR, the last
+        jsr Whose
+        beq .c
+        ldx #W_PAIR-W_CHART
+.c      txa
+        clc
+        adc #W_CHART
+        tax
         bne .h
-        ldx #W_SUNIN
+.sun    ldx #W_SUNIN
         lda cusp
         beq .h
         ldx #W_CUSP

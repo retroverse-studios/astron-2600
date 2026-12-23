@@ -7,7 +7,7 @@
 ; a crowd some are moved. A body that changed sign that day has two lines,
 ; which take turns. Fire opens the page about it, reader.inc, which comes back
 ; here with bit 7 of cusp set: then the wheel is drawn again and the ten put
-; back at once. Fire held, RESET and SELECT go back to the date.
+; back at once. Fire held opens menu.inc. RESET and SELECT go back to the date.
 ;
 ; Every dot of a symbol or mark is put there by turning it over, so doing it
 ; again takes it away and leaves its neighbours alone. tools/chart.py is the same.
@@ -129,10 +129,14 @@ ChInput lda btnNew
         ldx #1
         bit btn
         bpl .let
-        tax                     ; held for a second: another date
+        tax                     ; held for a second: what next. But not until all ten are out
         inx
         cpx #60
-        bcs .d0
+        bcc .let
+        lda cstep
+        cmp #CS_DONE
+        beq .menu
+        ldx #59
 .let    stx cfast
         lda cstep
         cmp #CS_DONE
@@ -168,7 +172,11 @@ ChInput lda btnNew
         lda #0
         sta cturn
         sta cmark
+        ldx cfast
+        cpx #59                 ; fire is still held, and has been: the menu is next
+        bcs .f1
         sta cfast
+.f1
         lda #1
         sta cvis
         bne .line
@@ -184,9 +192,12 @@ ChInput lda btnNew
         sta cturn
 .same   lda #2
         bne .room
-.date   lda eday
+.menu   ldx #4
+        bne .d1
+.date   ldx #0
+.d1     lda eday
         sta day
-        lda #0
+        txa
 .room   sta nextroom
         rts
 
@@ -353,9 +364,10 @@ SkyUnit lda estep
         bne .rest
         lda stop                ; the Sun: room 0 knows
         sta estop
+        lda cusp                ; bit 0: the voice is there as well
+        lsr
         lda sign
-        ldy cusp
-        beq .sun
+        bcc .sun
         tay                     ; a cusp: the sign before, and the step
         dey
         bpl .c

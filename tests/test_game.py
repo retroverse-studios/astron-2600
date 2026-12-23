@@ -1,6 +1,6 @@
 """Check the cartridge against tools/model.py and tools/wheel.py.
 
-    python3 tests/test_game.py [lookup] [dates] [pages] [title] [odds] [sums]        (after make)
+    python3 tests/test_game.py [lookup] [dates] [pages] [title] [pairs] [odds] [sums]        (after make)
 
 Drives the ROM in the kit's cycle-exact 6507. The cartridge's own look-up is
 run for every day from 1900 to 2099. Then a set of dates is entered with the
@@ -11,7 +11,8 @@ as each of the ten bodies comes out, dot for dot, and as the stick goes round
 them. All 240 pages are read off the screen, and some reached with the
 joystick, from the chart and back. The chart's sums are run by themselves for more days, against
 tools/sky.py, which tools/check_sky.py holds against the app. The title
-is compared dot for dot as its signs go right round. Then the ways back,
+is compared dot for dot as its signs go right round. Two people are
+compared, from the menu to the wheel and all 78 pieces of their pages. Then the ways back,
 the ends of months, buttons at random, and the checks every kit cartridge
 owes: every frame 262 lines, no stray read or write, the stack clear.
 """
@@ -22,10 +23,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "kit", "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from labtest import Lab, report                 # noqa: E402
-from data import HELP_WORDS, MED, MONTHS, columns, med               # noqa: E402
+from data import CHART_WORDS, HELP_WORDS, MED, MENU, MENU_HELP, MONTHS, columns, med               # noqa: E402
 from font import G, uncells                     # noqa: E402
 from model import DAYS, SIGNS, STOPS, sun       # noqa: E402
-import chart, readings, sky, title, wheel                        # noqa: E402, E401
+import chart, pairs, readings, sky, title, wheel                        # noqa: E402, E401
 
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
 MEDIUM = {tuple(map(tuple, med(ch))): ch for ch in reversed(MED)}     # reversed: 0 and O are one shape, read as 0
@@ -206,7 +207,8 @@ def lookup():
     g.begin()
     m, sym, wrong, n = g.m, g.sym, [], 0
     ram = lambda v: sym[v] & 0x7F
-    m.write(0x3F, g.z("curslice"))
+    m.ram[ram("curslice")] = sym["SL_LOOK"]
+    m.write(0x3F, sym["SL_LOOK"])
     back = sym["Return"]
     for y in range(1900, 2100):
         for mo in range(1, 13):
@@ -375,7 +377,7 @@ def whole(g, date, expect):
     g.frames(150)
     expect(f"the chart's words, {g.top()}", g.top() == "FIRE: READ ABOUT IT")
     g.frames(150)
-    expect(f"the chart's words, {g.top()}", g.top() == "HOLD FIRE: NEW DATE")
+    expect(f"the chart's words, {g.top()}", g.top() == CHART_WORDS[3])
     at = None
     if date[1] % 3 == 0:                        # with none chosen, the Sun's page
         at = read(g, places, stops, 0, expect)
@@ -404,6 +406,35 @@ def whole(g, date, expect):
     if date[2] % 2:                             # and leave from the page
         g.press(fire=True)
         g.frames(12)
+
+
+def hold(g):
+    """Fire for a second, which opens the menu."""
+    for _ in range(66):
+        g.frame(fire=True)
+    for _ in range(40):
+        g.frame()
+        if g.z("room") == 4 and not g.z("clearing") and g.z("mstep") == g.sym["MS_END"]:
+            break
+    else:
+        raise AssertionError("no menu")
+    g.frames(2)
+
+
+def menu(g):
+    """The menu's lines, and its help."""
+    assert same(g.middle(), "WHAT NEXT".center(12)), g.middle()
+    return [t for t in (g.top(r) for r in (29, 38, 47, 56)) if t] + [g.top(74)]
+
+
+def choose(g, which, action):
+    at = [a for _, a in MENU[which]].index(action)
+    assert g.z("mlist") == which
+    for _ in range(at):
+        g.press("D")
+    assert g.z("msel") == at and [g.z("zc", z) for z in (3, 6, 9, 12)] == [0x0E if i == at else 0x86 for i in range(4)]
+    g.press(fire=True)
+    g.frames(12)
 
 
 def played(date):
@@ -452,8 +483,20 @@ def played(date):
     whole(g, date, expect)
     how = d % 3
     if how == 0:
-        for _ in range(66):
-            g.frame(fire=True)
+        hold(g)
+        expect(f"the menu {menu(g)}", menu(g) == [w for w, _ in MENU[0]] + [MENU_HELP])
+        if m % 2:                                  # back to the chart as it was, and here again
+            choose(g, 0, 2)
+            while g.z("cstep") != g.sym["CS_DONE"] or g.z("cl"):
+                g.frame()
+            g.frames(4)
+            at, places = g.z("csel"), chart.sky(*date)
+            while g.z("cw") % 32 >= 18:
+                g.frame()
+            g.frames(2)
+            expect("the chart again after the menu", at < 10 and g.grid()[6:] == chart.drawn([s for _, _, s in places], at)[0])
+            hold(g)
+        choose(g, 0, 1)
     elif how == 1:
         g.press(reset=True)
     else:
@@ -465,6 +508,255 @@ def played(date):
     rest = []
     g.finish(rest)
     return out + [r for r in rest if not r[0]]
+
+
+def to_answer(g, date):
+    g.enter(*date)
+    g.press(fire=True)
+    g.press(fire=True)
+    while g.z("state") != 2:
+        g.frame()
+
+
+def to_chart(g, date):
+    to_answer(g, date)
+    g.press(fire=True)
+    g.press(fire=True)
+    while g.z("cstep") != g.sym["CS_DONE"]:
+        g.frame()
+    g.frames(40)                                # a press in the first half second is not heard
+
+
+def still(g):
+    """Until the view wanted is drawn, with its words."""
+    for _ in range(200):
+        if g.z("wstep") == 2 and not g.z("vph") and g.z("von") == g.z("vwant") and not g.z("wline"):
+            g.frame()
+            return
+        g.frame()
+    raise AssertionError("the view is never drawn")
+
+
+def is_view(g, view, mine, their, turn, expect):
+    what = f"view {view} of {mine} {their}, line {turn}"
+    expect(what + ", the wheel", g.grid()[6:] == pairs.drawn(view, mine, their))
+    if view == 5:
+        want = pairs.WEB_WORDS[turn]
+    else:
+        name, hue, _ = pairs.RELATIONS[pairs.relation(mine[view], their[view])]
+        want = (f"{pairs.NAMES[view]}: {name}", f"YOURS IN {SIGNS[mine[view] // 6]}", f"THEIRS IN {SIGNS[their[view] // 6]}")[turn]
+        expect(what + ", its colour", all(g.z("zc", i) & 0xF0 == hue for i in range(26) if i != 20))
+    expect(what + f", its words {g.top()}", same(g.top(), want))
+
+
+def is_pair_page(g, view, voice, mine, their, expect):
+    for _ in range(60):
+        if g.z("room") == 6 and not g.z("clearing") and g.z("pstep") == g.sym["PS_END"]:
+            break
+        g.frame()
+    g.frame()
+    top, name, want, hue, signs = pairs.page(view, voice, mine, their)
+    what = f"the page {view} {voice} {name} {mine} {their}"
+    lines = [g.top(20 + 6 * i) for i in range(6)]
+    expect(f"{what} reads {lines}", all(map(same, lines, want)))
+    expect(f"{what} is headed {g.top()} {g.middle()}", same(g.top(), top) and same(g.middle(), name.center(12)))
+    grid, blank = g.grid(), [[False] * 16] * 14
+    left, right = [wheel.centre(SIGNS[s]) for s in signs] if signs else (blank, blank)
+    expect(f"{what}, its pictures", all(grid[57 + y] == [False] * 24 + left[y] + [False] * 16 + right[y] + [False] * 24 for y in range(14)))
+    zc = [g.z("zc", i) for i in range(26)]
+    expect(f"{what}, its colours {zc}", all(z & 0x0F for z in zc[:12]) and all(z & 0xF0 == hue for z in zc[4:17]) and not any(z & 0xF0 for z in zc[:4]))
+
+
+def friends(one, two, how):
+    """Two dates with the joystick: the menu, the friend's date, the views, some pages, and one way out."""
+    g, wrong = Quick(ROM, SYM), []
+
+    def expect(what, ok):
+        if not ok:
+            wrong.append(what)
+    mine, their = ([s for _, _, s in chart.sky(*d)][:5] for d in (one, two))
+    g.begin()
+    to_chart(g, one)
+    if how % 2:                                 # from a page, in the dry voice
+        g.press("R")
+        g.frames(5)
+        g.press(fire=True)
+        g.frames(20)
+        g.press("D")
+        g.frames(20)
+    voice = how % 2
+    hold(g)
+    choose(g, 0, 0)
+    g.settle()
+    expect(f"the friend's date is asked for {g.top()}", g.z("room") == 0 and same(g.top(), "YOUR FRIEND'S BIRTHDAY?"))
+    g.press(select=True)                        # thought better of it, and then thought again
+    g.frames(30)
+    expect(f"the menu {menu(g)}", menu(g) == [w for w, _ in MENU[1]] + [MENU_HELP])
+    if how == 2:
+        choose(g, 1, 3)
+        while g.z("cstep") != g.sym["CS_DONE"]:
+            g.frame()
+        g.frames(40)
+        expect("the first person's sky again", g.z("room") == 1 and g.grid()[6:] == chart.drawn([s for _, _, s in chart.sky(*one)])[0])
+        hold(g)
+        choose(g, 0, 0)
+    else:
+        choose(g, 1, 0)
+    g.settle()
+    to_answer(g, two)
+    g.frames(200)
+    expect(f"the answer says {g.top()}", same(g.top(), "FIRE: YOU TWO TOGETHER"))
+    g.n = 100
+    g.press(fire=True)
+    for v in range(6):                          # they come by themselves, or hurried
+        while g.z("von") != v or g.z("room") != 5:
+            g.frame()
+        still(g)
+        expect(f"the places {mine} {their}", [g.z("mine", i) for i in range(5)] == mine and [g.z("their", i) for i in range(5)] == their)
+        is_view(g, v, mine, their, 0, expect)
+        if how % 2 and v < 5:
+            g.press(fire=True)
+    at = 5
+    for stick in "RRDLURR":
+        at = (at + (1 if stick in "RD" else -1)) % 6
+        g.press(stick)
+        still(g)
+        is_view(g, at, mine, their, 0, expect)
+    for turn in (*range(1, 3 if at < 5 else 4), 0):
+        g.frames(152 - g.z("wtime"))
+        is_view(g, at, mine, their, turn, expect)
+        g.frames(2)
+    g.press(fire=True)
+    is_pair_page(g, at, voice, mine, their, expect)
+    for i, want in enumerate((pairs.PAGE_HELP[4] if voice else pairs.PAGE_HELP[0], *pairs.PAGE_HELP[1:4])):
+        expect(f"the help {i} reads {g.top(74)}", same(g.top(74), want))
+        g.frames(153)
+    for stick in "RDRULLLR":
+        if stick in "UD":
+            voice ^= 1
+        else:
+            at = (at + (1 if stick == "R" else -1)) % 6
+        g.press(stick)
+        is_pair_page(g, at, voice, mine, their, expect)
+    g.press(fire=True)
+    still(g)
+    expect("back on the wheel", g.z("room") == 5)
+    is_view(g, at, mine, their, 0, expect)
+    g.n = 100
+    hold(g)
+    expect(f"the menu {menu(g)}", menu(g) == [w for w, _ in MENU[2]] + [MENU_HELP])
+    choose(g, 2, 4)                             # back to the two, and to the menu from a page
+    still(g)
+    is_view(g, at, mine, their, 0, expect)
+    g.press(fire=True)
+    is_pair_page(g, at, voice, mine, their, expect)
+    if how in (0, 3):                           # someone else
+        hold(g)
+        choose(g, 2, 0)
+        g.settle()
+        to_answer(g, one)
+        g.press(fire=True)
+        for _ in range(12):
+            g.frames(40)
+            g.press(fire=True)
+            if g.z("wseen"):
+                break
+        while g.z("vwant") != 0:
+            g.press("R")
+        still(g)
+        is_view(g, 0, mine, mine, 0, expect)    # yourself: every pair is in one place
+    elif how == 1:
+        hold(g)
+        choose(g, 2, 3)
+        while g.z("cstep") != g.sym["CS_DONE"]:
+            g.frame()
+        g.frames(12)
+        expect("the first person's whole sky", g.z("room") == 1 and g.grid()[6:] == chart.drawn([s for _, _, s in chart.sky(*one)])[0])
+        g.press("R")
+        g.press(fire=True)
+        g.frames(20)
+        is_page(g, 0, chart.sky(*one)[0][0], voice, expect)
+        expect("and it is still their date", (g.z("eday"), g.z("mon"), g.z("yr")) == (one[2], one[1], one[0] - 1900))
+    if how == 2:
+        hold(g)
+        choose(g, 2, 1)
+    else:
+        g.press(**{"reset" if how else "select": True})
+        g.frames(12)
+    g.settle()
+    expect(f"another date, for one person {g.top()}", g.z("room") == 0 and g.z("state") == 0 and same(g.top(), "WHEN WERE YOU BORN?") and g.shows(picture()))
+    out = [(not wrong, f"{one} and {two}: views, pages and back {wrong[:3]}")]
+    rest = []
+    g.finish(rest)
+    return out + [r for r in rest if not r[0]]
+
+
+def any_two(seed):
+    """Any places at all, put in the cartridge's hands: every piece of the pages, and the wheel for each."""
+    g, wrong, rnd, seen = Quick(ROM, SYM), [], random.Random(seed), set()
+
+    def expect(what, ok):
+        if not ok:
+            wrong.append(what)
+    g.begin()
+    to_chart(g, (1987, 7, 14))
+    hold(g)
+    choose(g, 0, 0)
+    g.settle()
+    to_answer(g, (1962, 2, 4))
+    g.press(fire=True)
+    while not g.z("wseen") or g.z("room") != 5:
+        g.press(fire=True)
+    still(g)
+    voice, longest = 0, {}
+    m, sym, step, on = g.m, g.sym, g.m.step, {}
+    ask = {"TwView": "TWVIEW_TICKS", "TwHalf": "TWHALF_TICKS", "PgLine": "UNP_TICKS", "PgPic": "PIC_TICKS", "PgName": "NAME_TICKS", "PgHelpUnit": "LINE_TICKS"}
+    where = {(5 if n[0] == "T" else 6, sym[n]): n for n in ask}
+
+    def timed():
+        n = where.get((g.z("room"), m.pc))
+        if n:
+            on[n] = m.clk, m.sp
+        step()
+        for n, (clk, sp) in list(on.items()):
+            if (m.sp - sp) & 0xFF == 2:
+                longest[n] = max(longest.get(n, 0), m.clk - clk)
+                del on[n]
+    m.step = timed
+    for n in range(42):
+        view, rel = n % 6, (n // 6 + seed) % 7
+        mine, their = [rnd.randrange(72) for _ in range(5)], [rnd.randrange(72) for _ in range(5)]
+        if view < 5:
+            sign = (mine[view] // 6 + rnd.choice((rel, -rel))) % 12
+            their[view] = sign * 6 + rnd.randrange(6)
+        g.n = 100
+        g.press(fire=True)
+        while g.z("room") != 6 or g.z("clearing"):
+            g.frame()
+        for i in range(5):
+            m.ram[(sym["mine"] & 0x7F) + i], m.ram[(sym["their"] & 0x7F) + i] = mine[i], their[i]
+        m.ram[sym["csel"] & 0x7F] = (view - 1) % 6
+        g.press("R")
+        for _ in range(2):
+            is_pair_page(g, view, voice, mine, their, expect)
+            seen.add((voice, view, pairs.page(view, 0, mine, their)[1]))
+            g.press("U")
+            voice ^= 1
+        is_pair_page(g, view, voice, mine, their, expect)
+        g.press(fire=True)
+        while g.z("room") != 5 or g.z("clearing"):
+            g.frame()
+        still(g)
+        is_view(g, view, mine, their, 0, expect)
+        g.press("R")
+        still(g)
+        is_view(g, (view + 1) % 6, mine, their, 0, expect)
+    out = [(not wrong, f"any two people, {seed} {wrong[:3]}")]
+    for n, t in longest.items():
+        out.append((t <= sym[ask[n]] * 64, f"{n} takes {t} cycles at most, and asks for {sym[ask[n]] * 64}"))
+    rest = []
+    g.finish(rest)
+    return out + [r for r in rest if not r[0]], seen
 
 
 def opening():
@@ -679,7 +971,8 @@ CASES = [(1987, 7, 14), (1900, 1, 1), (2099, 12, 31), (1980, 2, 29), (2000, 8, 2
 CASES += [(1950 + 9 * i, i + 1, DAYS[1950 + 9 * i][i] + k) for i, k in zip(range(12), (0, 1, -1, 5, 0, 7, -8, 0, 7, -2, 3, 0))]
 CASES += [(1961 + i, (i + 3) % 12 + 1, 8) for i in set(range(12)) - {sun(*c)[0] for c in CASES}]        # every sign is played
 
-PARTS = ("lookup", "dates", "pages", "title", "odds", "sums")
+PARTS = ("lookup", "dates", "pages", "title", "pairs", "odds", "sums")
+TWOS = [((1962, 2, 4), (1987, 7, 14)), ((1900, 1, 1), (2099, 12, 31)), ((1987, 7, 14), (1987, 7, 18)), ((1980, 2, 29), (2000, 8, 23))]
 
 
 def main(parts):
@@ -693,6 +986,9 @@ def main(parts):
             jobs["odds"] = [pool.submit(odds)] + [pool.submit(mash, s) for s in range(4)]
         if "title" in parts:
             jobs["title"] = [pool.submit(opening)] + [pool.submit(onward, how) for how in ("fire", "reset", "select")]
+        if "pairs" in parts:
+            jobs["pairs"] = [pool.submit(friends, *t, i) for i, t in enumerate(TWOS)]
+        anyone = [pool.submit(any_two, s) for s in range(7)] if "pairs" in parts else []
         if "pages" in parts:
             jobs["pages"] = [pool.submit(pages, v) for v in range(2)]
         if "dates" in parts:
@@ -703,6 +999,13 @@ def main(parts):
             for f in jobs.get(name, ()):
                 results += f.result()
         c = [f.result() for f in c]
+        seen = set()
+        for f in anyone:
+            r, s = f.result()
+            results += r
+            seen |= s
+        if anyone:
+            results.append((len(seen) == 78, f"{len(seen)} pieces of the pairs' words, of 78, read off the screen"))
     if c:
         wrong, longest, need = sum((w for w, _, _ in c), []), max(t for _, t, _ in c), c[0][2]
         results.append((not wrong, f"the sums: nine bodies on {len(some)} days {wrong[:3]}"))

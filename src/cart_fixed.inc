@@ -7,7 +7,8 @@
 ;   AsCol     a column of a picture, from a data slice to the RAM
 ;   AsOr      the same, added to what is there
 ;   AsXor     seven bytes that turn dots over
-;   FarEph    a piece of ephem.inc's sums
+;   FarGo     a routine in another slice. FarEph: a piece of ephem.inc's sums
+;   AsDot     dots of one byte turned over
 ;   AsStr     words from a data slice to the picture
 ;   AsPut     one byte to the picture
 ;   KeepPlace, GetPlace  a body's place on the chart
@@ -166,15 +167,33 @@ AsXor   lda ColWLo,x
         bpl .c
         jmp AsBack
 
-; FarEph: a piece of the work of slice 3, for the chart.
+; FarGo: call the routine at the start of slice A, and come back to the caller's.
+; FarEph: a piece of ephem.inc's work.
 FarEph  lda #SL_EPH
-        sta curslice
+FarGo   sta curslice
         sta $3F
-        jsr EphStep
-        lda #SL_CHART
+        jsr $F000
+        ldx room                ; not the stack: there is no byte of it to spare
+        lda RoomSlice,x
         sta curslice
         sta $3F
         rts
+
+; AsDot: turn over the dots of mask A in column X (0-11), kernel index Y.
+AsDot   pha
+        lda ColWLo,x
+        sta wp
+        sta rp
+        lda ColWHi,x
+        sta wp+1
+        and #$FB
+        sta rp+1
+        lda #RAM_PIC
+        sta $3E
+        pla
+        eor (rp),y
+        sta (wp),y
+        jmp AsBack
 
 ; AsStr: tlen characters from tptr, in slice dslice, at tcol, trow. DrawStr
 ; puts curslice back after every pair, so for this call curslice is dslice.
@@ -205,10 +224,13 @@ AsPut   pha
 
 ; The ten bodies' places on the chart, in a RAM bank of their own: the kit
 ; clears the picture's between rooms. KeepPlace: estop is body X's. GetPlace: Y = it.
+; KeepA: A as byte X. The bytes after the ten are K_FRIEND and the rest, in game_zp.inc.
 KeepPlace
+        lda estop
+KeepA   tay
         lda #RAM_KEEP
         sta $3E
-        lda estop
+        tya
         sta $F400,x
         jmp AsBack
 GetPlace

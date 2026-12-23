@@ -31,6 +31,8 @@ TiInit  ldx #ROOM3_END-ROOM0-1
 .c      sta zc,x
         dex
         bpl .c
+        ldx #K_FRIEND           ; one person
+        jsr KeepA
         ldx #1                  ; the first date of all, 1 JAN 1980
         stx day
         stx mon

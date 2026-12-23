@@ -50,4 +50,15 @@ What was asked, what came back, what was turned down and why, in the order it ha
 - The tests found a fault within a second of the last sign setting: one place too many was looked up, and the cartridge crashed after about 15 seconds.
 - Two minutes with nothing touched brings the title back from anywhere.
 
-**Waiting for Michael.** Is the title right, and the speed of the signs? Are the two voices right, and the pace as the planets come out? Then comparing two people, which needs a larger cartridge.
+**Michael on two people.** Asked whether to make a 64K copy to try on his Harmony, and then start on comparing two people: "Yes."
+
+**Build 0.5, 2026-12-23.** Two people compared, and a 64K cartridge.
+
+- A 64K copy of build 0.4, with the title in the new half, ran in the second emulator. Build 0.5 is 64K itself, so it is the one to try on a console, beside the 32K build 0.4. Forum posts put the Harmony's limit at 32K and the UnoCart's at 64K, so the Harmony may well refuse it.
+- Fire held used to ask for a new date. There are now three or four things to do next, so it opens a short menu.
+- The tradition's own measure for two people is how far apart their signs are. It gives seven answers, each with a name, a colour and a line across the wheel. Five bodies by seven distances is 35 pieces for each voice.
+- The two symbols of a pair are the same, so when both fall in one place the friend's goes to the middle.
+- Every dot is turned over, so two equal lines would cancel out. Each of the five lines has a circle of its own to end on.
+- The tests found a real fault: going back to the first person's chart in the dry voice put the Sun a sign early, because the voice is kept in the same byte as the cusp.
+
+**Waiting for Michael.** Does the 64K cartridge run on the UnoCart, and on the Harmony? Is the menu the right way in, and are the words right for friends? Then the manual, the box and the page.

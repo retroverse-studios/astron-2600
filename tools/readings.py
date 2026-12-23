@@ -228,9 +228,9 @@ def page(voice, body, sign):
 # ---------------------------------------------------------------- packing
 # 0 is the full stop that ends every piece, and 1 ends a line. The next codes are the characters in use, and the
 # rest are pairs of codes, which may be pairs themselves.
-def pack():
+def pack(gs=None):
     """(the characters, the pairs, the fourteen groups, each a list of pieces as bytes: a length first)"""
-    gs = [["\n".join(p) for p in g] for g in groups()]
+    gs = [["\n".join(p) for p in g] for g in gs or groups()]
     assert all(p[-1] == "." for g in gs for p in g)
     gs = [[cells(p[:-1]) for p in g] for g in gs]
     chars = sorted({c for g in gs for p in g for c in p} - {"\n"})

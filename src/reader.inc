@@ -122,10 +122,13 @@ RdInput lda btnNew
         lda rfire
         cmp #60
         bcc .time
-.date   lda eday                ; held for a second: another date
+        ldx #4                  ; held for a second: what next
+        bne .d
+.date   ldx #0
+.d      lda eday
         sta day
-        lda #0
-        beq .room
+        txa
+        jmp .room
 .chart  lda cusp
         ora #$80
         sta cusp

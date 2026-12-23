@@ -81,6 +81,41 @@ cl      ds 1                    ; halves of the line to draw
 csel    ds 1                    ; the body chosen. $FF: none
 cturn   ds 1                    ; which of its lines is up
 ROOM1_END
+; Rooms 5 and 6's, two people compared, over pos and sgn: the ephemeris works after them.
+        org ROOM0
+mine    ds 5                    ; the first person's places, 0-71, the Sun to Mars
+their   ds 5                    ; and the friend's
+wstep   ds 1                    ; 0 the wheel, 1 the friend's sky, 2 the views
+wfire   ds 1                    ; frames fire has been held here
+wseen   ds 1                    ; 1: all the views have been shown, and the stick has them
+von     ds 1                    ; the view that is drawn, or being drawn. $FF: none
+vwant   ds 1                    ; and the one wanted
+vel     ds 1                    ; the next piece of it
+vph     ds 1                    ; 0 as it should be, 1 being taken off, 2 being drawn
+vrel    ds 1                    ; its relation, 0-6. $FF: all five. On a page, 7 and up are their totals
+wtime   ds 1                    ; frames; at first, halves of columns of the wheel
+wline   ds 1                    ; halves of the top line to draw; on a page, lines done
+        IF * != body
+            ECHO "the pairs' variables do not end where the ephemeris's begin"
+            ERR
+        ENDIF
+; A line of dots, once the ephemeris has finished.
+lx      = body                  ; where it is
+ly      = estep
+lmaj    = estop                 ; dots along, and across
+lmin    = esun
+lerr    = esun+1
+lcnt    = en                    ; dots still to turn over
+lsx     = en+1                  ; its steps, 1 or -1
+lsy     = eb
+lxm     = esign                 ; 1: it is wider than it is high
+ax      = eflag                 ; TwEnd's
+
+; Bytes of the cartridge's RAM_KEEP bank after the ten places.
+K_FRIEND = 16                   ; see menu.inc
+K_VOICE = 17                    ; bit 6: the dry one
+K_DATE  = 18                    ; four bytes: day, mon, yr and eday
+
 ; Room 3's, the title's.
         org ROOM0
 tdots   ds 14                   ; a sign's dots, shifted, two columns of 7

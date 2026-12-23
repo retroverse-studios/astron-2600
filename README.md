@@ -1,20 +1,22 @@
 # ASTRON for the Atari 2600
 
-An astrology toy for the **Atari 2600**. Enter a birth date, and the Sun runs round a wheel of twelve signs and stops where it was that day. Then the Moon and eight planets come out, one at a time, on a whole chart. Choose one and read its page, in a warm voice or a dry one. A companion to [NUMERON](https://numeron-2600.retroverse.studio/).
+An astrology toy for the **Atari 2600**. Enter a birth date, and the Sun runs round a wheel of twelve signs and stops where it was that day. Then the Moon and eight planets come out, one at a time, on a whole chart. Choose one and read its page, in a warm voice or a dry one. Then add a friend's birthday and see the two of you on one wheel. A companion to [NUMERON](https://numeron-2600.retroverse.studio/).
 
 The positions are real. The meaning belongs to the tradition, and nothing here predicts anything.
 
-**Status, 2026-12-23:** build 0.4. It has the title screen, the date, the wheel, the Sun, the whole chart and its pages.
+**Status, 2026-12-23:** build 0.5. It has the title screen, the date, the wheel, the Sun, the whole chart and its pages, and two people compared.
 
 ![The title: a stargazer at a telescope, and the signs going over](art/title.png)
 
 ![The whole chart for 13 July 1987, in the cartridge](art/chart.png)
 
+![Two people: how far apart their Moons are](art/pair.png)
+
 ![A page: Venus in Cancer, in the warm voice](art/page.png)
 
 ## Play it
 
-[`downloads/astron.bin`](downloads/astron.bin) is a 32K cartridge of type 3E: `stella -bs 3E downloads/astron.bin`.
+[`downloads/astron.bin`](downloads/astron.bin) is a 64K cartridge of type 3E: `stella -bs 3E downloads/astron.bin`.
 
 - **The title.** Fire goes on. If nothing is touched for two minutes, the title comes back.
 - **The date.** Up and down change the day, the month or the year; hold to go faster. Left and right move between them. Fire goes on.
@@ -22,7 +24,9 @@ The positions are real. The meaning belongs to the tradition, and nothing here p
 - **The answer.** Fire goes on to the whole chart. If the Sun changed sign that day, both signs take turns.
 - **The chart.** Fire hurries the planets out. Then the stick goes round them: the one chosen blinks, and a small mark at the ring shows where it really was, since in a crowd some symbols are moved to make room. Fire opens the page about it.
 - **A page.** Up and down change the voice, warm or dry. If the body changed sign that day, they go on to the second sign too. Left and right go to the next body. Fire goes back to the chart.
-- Fire held for a second goes back to the date, as RESET and SELECT do.
+- **What next.** Hold fire for a second on the chart or a page: a friend, another date, or back.
+- **You and a friend.** Enter their date. Then the Sun, Moon, Mercury, Venus and Mars of you both come up in pairs, with a line between them, and last all five lines at once. The stick goes round them, and fire opens the page about one. Hold fire for what next.
+- RESET and SELECT go back to a new date.
 
 ## Build
 
@@ -34,6 +38,8 @@ Needs dasm and Python 3.11 or later. `make` builds it and `make test` checks it.
 | --- | --- |
 | [`BRIEF.md`](BRIEF.md) | What it is, what is proposed, and the order of work |
 | [`src/title.inc`](src/title.inc), [`src/game.inc`](src/game.inc), [`src/chart.inc`](src/chart.inc), [`src/reader.inc`](src/reader.inc), [`src/ephem.inc`](src/ephem.inc) | The program: the title, the date and the Sun, the whole chart, its pages, and the sums for the Moon and planets |
+| [`src/menu.inc`](src/menu.inc), [`src/pairs.inc`](src/pairs.inc), [`src/pairpage.inc`](src/pairpage.inc) | What next, two people on one wheel, and their pages |
+| [`tools/pairs.py`](tools/pairs.py) | The words for two people, and the same wheel in Python |
 | [`tools/readings.py`](tools/readings.py) | The words of the pages, and how they are packed |
 | [`tools/title.py`](tools/title.py) | The title's picture, and the way the signs go over it |
 | [`tools/wheel.py`](tools/wheel.py) | The wheel and the twelve signs |
