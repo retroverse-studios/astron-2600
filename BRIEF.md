@@ -53,7 +53,7 @@ Built 2026-12-23. Michael agreed to two voices, warm and dry, as in NUMERON.
 - **The rest: signs.** Lists of the days each changed sign, 1900 to 2099, from the same engine: 13K in all, 4K of it the Moon's 32,084 changes at a bit each. The signs are exact to the day.
 - **The rest: places.** Worked out on the console, from a small orbit for each planet and three waves for the Moon, fitted to the engine's places. The worst is under 3 degrees out, Mars. The chart's steps are 5 degrees, and every body is within one step on every day.
 - **The size.** It was 32K up to build 0.4, and is 64K now. The readings left one slice of 2K empty, and the title fills it. Two people compared needed more, and Michael agreed on 2026-12-23 to a larger one. 10 slices of 2K are empty. Forum posts put a Harmony's limit at 32K of ROM, and an UnoCart's at 64K. *To be tried on both.* `downloads/astron-0.4-32k.bin` is the last at 32K, to compare.
-- **The licence.** The app is under the AGPL. This repository holds none of its code: the script asks the app for days, and the days are kept here. Check before publishing.
+- **The licence.** The app is under the AGPL. This repository holds none of its code: the script asks the app for days, and the days are kept here. Checked on 2026-12-23, before publishing: no code of the app's or of the Swiss Ephemeris is here, only dates, signs and fitted numbers. Two scripts in `tools/` call the app if it is beside this folder, and the cartridge does not need them.
 
 ## Controls
 
