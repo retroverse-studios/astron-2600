@@ -3,6 +3,7 @@
   "pages": [
     { "from": "AI-USE.md", "to": "ai-use.html" },
     { "from": "JOURNAL.md", "to": "journal.html" },
-    { "from": "BRIEF.md", "to": "brief.html" }
+    { "from": "BRIEF.md", "to": "brief.html" },
+    { "from": "art/README.md", "to": "art.html" }
   ]
 }

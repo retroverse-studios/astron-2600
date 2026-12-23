@@ -14,14 +14,20 @@ img { max-width:100%; height:auto; display:block; }
 nav { display:flex; gap:0 1.2rem; flex-wrap:wrap; }
 nav a { color:var(--soft); text-decoration:none; font-weight:600; line-height:44px; }
 nav a:hover { color:var(--ink); }
-.hero { background:linear-gradient(#141a48 0%, #2c2670 24%, #5d3382 45%, #a34479 62%, #dd6357 77%, #f5a04c 90%, #ffd875 100%); text-align:center; overflow:hidden; }
-.hero .wrap { padding-top:3rem; }
-.hero .over { color:#d9dcf2; }
+.hero { position:relative; display:flex; align-items:center; min-height:min(56vw,46rem); overflow:hidden; background:#1a1c3a; }
+.hero .sky { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 70%; transform:scale(1.2); transform-origin:88% 100%; }
+.hero::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, transparent 40%, rgba(20,16,48,.62) 66%); }
+.hero .wrap { position:relative; z-index:1; width:100%; padding-top:2rem; padding-bottom:2rem; }
+.words { width:47%; margin-left:auto; }
+.hero .over { color:#e4e2f2; }
+.hero .lede { margin-top:.8rem; }
+.hero .buttons { justify-content:flex-start; }
+.wide { width:100%; margin-bottom:2rem; border:1px solid var(--line); }
+.over { color:#d9dcf2; }
 .hero .lede { max-width:36rem; margin:.8rem auto 0; }
-.hero .buttons { justify-content:center; }
 .hero .scene { display:block; width:min(100%,46rem); margin:1.6rem auto 0; overflow:visible; }
 .over { margin:0; color:var(--soft); }
-h1 { font:600 clamp(3.6rem,13vw,8rem)/1 var(--disp); letter-spacing:.06em; margin:.2rem 0 0; }
+h1 { font:600 clamp(3.6rem,10vw,7.4rem)/1 var(--disp); letter-spacing:.06em; margin:.2rem 0 0; }
 .lede { font-size:1.25rem; margin:0; }
 .buttons { display:flex; gap:.8rem; flex-wrap:wrap; margin-top:1.4rem; }
 .btn { font:700 1rem/1.2 var(--body); min-height:44px; display:inline-flex; align-items:center; padding:.6rem 1.1rem; border:2px solid var(--line); background:var(--card); color:var(--ink); text-decoration:none; cursor:pointer; }
@@ -78,6 +84,12 @@ footer { margin-top:4rem; border-top:1px solid var(--line); padding:1.6rem 0 2.6
   .screen canvas { pointer-events:none; }
 }
 @media (max-width:800px) {
+  .hero { display:block; min-height:0; background:linear-gradient(#14182f 0%, #1d2145 100%); }
+  .hero .wrap { padding:1.8rem 1.25rem 1.4rem; }
+  .words { width:auto; }
+  .hero .sky { position:static; display:block; height:auto; aspect-ratio:1/1; object-position:36% 50%; transform:none; }
+  .hero::after { display:none; }
+  .hero { display:flex; flex-direction:column-reverse; }
   .bar { position:static; }
   nav { gap:0 1rem; font-size:1rem; }
   section { scroll-margin-top:0; }

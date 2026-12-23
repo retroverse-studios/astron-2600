@@ -36,8 +36,8 @@ test-app:
 	$(PY) tools/check_sky.py build/sky.bin
 
 # The web page's ROM and document pages, in site/. Needs pandoc and the studio's
-# landing-kit beside this folder. tools/site_art.py draws the page's picture, and
-# site/index.html holds a copy of it.
+# landing-kit beside this folder. The paintings are in art/, and
+# art/README.md says how they were made.
 site: $(ROM)
 	cp $(ROM) site/$(NAME).bin
 	node ../landing-kit/pages.mjs
