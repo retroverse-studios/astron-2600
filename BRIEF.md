@@ -66,4 +66,5 @@ As in NUMERON: the joystick and fire do everything, fire goes on, fire held for 
 3. The readings, for each body and sign, opened from the chart. Built 2026-12-23, build 0.3.
 4. Two people compared. Built 2026-12-23, build 0.5.
 5. The title screen. Built 2026-12-23, build 0.4.
-6. The manual, the box and the page.
+6. The web page. Built 2026-12-23.
+7. The manual and the box.

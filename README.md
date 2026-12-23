@@ -16,6 +16,8 @@ The positions are real. The meaning belongs to the tradition, and nothing here p
 
 ## Play it
 
+It plays in your browser at [astron-2600.retroverse.studio](https://astron-2600.retroverse.studio/).
+
 [`downloads/astron.bin`](downloads/astron.bin) is a 64K cartridge of type 3E: `stella -bs 3E downloads/astron.bin`.
 
 - **The title.** Fire goes on. If nothing is touched for two minutes, the title comes back.

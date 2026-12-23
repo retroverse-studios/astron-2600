@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journal · ASTRON for the Atari 2600</title>
+<meta name="description" content="What was asked, what came back, what was turned down and why, in the order it happened. Newest at the bottom. In quotations only spelling and slips are changed. &quot;The model&quot; is the generative AI…">
+<meta property="og:title" content="Journal">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#141a48">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-journal">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">ASTRON</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="./#sky">The sky</a>
+    <a href="./#two">Two people</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">ASTRON, for the Atari 2600</p>
+  <h1>Journal</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap">
+  
+  <article class="doc">
+<p>What was asked, what came back, what was turned down and why, in the order it happened. Newest at the bottom. In quotations only spelling and slips are changed. "The model" is the generative AI model in the session. This is the raw material for a <code>MAKING-OF.md</code> later. The full record of each session is kept on Michael's machine in <code>journal-raw/</code>, which is not in git.</p>
+<h2 id="2026-12-22-and-23-session-1-after-numeron">2026-12-22 and 23, session 1: after NUMERON</h2>
+<p><strong>The question.</strong> NUMERON reached 1.0 on 2026-12-22, and the model offered to start on a first piece of ASTRON: a birthday, and the star sign shown in its own colour. Michael: "Yes. It will be its own folder and project, correct? And will it be possible to draw a simplified chart as well, or as part of the final report?"</p>
+<p><strong>Came back.</strong> Yes to both. An early note had ruled a round chart out, because a row of the picture has one colour. A wheel in one colour, or a rainbow by rows, does work, so the first piece was built round it.</p>
+<p><strong>Build 0.1, 2026-12-23.</strong> The date, the wheel and the Sun.</p>
+<ul>
+<li>The Sun goes twice round the ring, clicking at each line, slows down and stops at the birthday.</li>
+<li>On a day when the Sun changed sign, the two signs take turns. The model first thought of picking one of them.</li>
+<li>The days come from the app's own engine and take 600 bytes for 200 years. The older note's idea of computing them on the console was not needed.</li>
+<li>The tests found a real fault: in some places the Sun overlaps the big sign in the middle, and drawing one wiped part of the other.</li>
+<li><code>art/chart-sketch.png</code> is a sketch of a whole chart, with the ten bodies where they were on 14 July 1987. It fits, but planets that are close together crowd, so the model proposes a list beside it and a way to step through them.</li>
+</ul>
+<p><strong>Waiting for Michael.</strong> Is the Sun's run fun, and the right length? It takes six or seven seconds if fire is not pressed. And is the chart sketch the kind of chart he had in mind?</p>
+<p><strong>Michael on build 0.1.</strong> "Looks great, please keep going."</p>
+<p><strong>Build 0.2, 2026-12-23.</strong> The Moon, eight planets and the whole chart.</p>
+<ul>
+<li>The older guess was 20K to 40K of lists and a 64K cartridge. The lists of signs took 13K. The places took almost nothing, because the console works them out: a circle with the Sun off its middle for each planet, and three waves for the Moon. The numbers were fitted to the app's places. It stays at 32K.</li>
+<li>Against the app, on all 73,049 days: every sign right, every place within one step of five degrees.</li>
+<li>The Moon has a bit for each change of sign, because it always comes two or three days after the last. Not quite always: 24 times in 200 years it is one day. Those are listed apart.</li>
+<li>The bodies come out one at a time, because each takes the console a few frames to work out. The wait became the show.</li>
+<li>In a crowd some symbols have to move. Letting them touch kept them nearer their places but made them hard to read, so they keep a gap from side to side. The one chosen has a mark at the ring where it really was.</li>
+<li>Found on the way: the first chart had its symbols in the wrong places, because the shifted dots were written over the place they were to go. A piece of the sums ran longer than it had asked for, and made a frame one line too long. The tests found both.</li>
+</ul>
+<p><strong>Michael on the readings.</strong> Asked whether to write them in two voices, warm and dry, as in NUMERON: "Yes."</p>
+<p><strong>Build 0.3, 2026-12-23.</strong> A page for each body, opened from the chart.</p>
+<ul>
+<li>Ten bodies, twelve signs and two voices make 240 pages. With words of its own for each, they would have left no room for a title screen in the 8K that was free. The five slow planets now share their words about a sign, because everyone of an age shares the planet's place too. Only the opening is their own.</li>
+<li>The packing is tighter than NUMERON's: a code can stand for a pair of codes that are pairs themselves. While a line is unpacked, the codes still waiting sit at the far end of the same 24 bytes. The two can never meet, because each code waiting has at least a letter in it.</li>
+<li>Every piece ends in a full stop, so the full stop is also the mark for the end.</li>
+<li>Coming back from a page redraws the wheel and all ten symbols in about a quarter of a second. The places of the ten are kept in a second bank of the cartridge's RAM.</li>
+<li>Fire on the chart used to ask for another date. Now it opens a page, and holding it for a second asks for another date.</li>
+<li>The tests found three faults: a step number written as "one more" after a step had been put in between, a symbol drawn without asking whether there was time, and the first page opening with nobody chosen.</li>
+</ul>
+<p><strong>Michael on the title.</strong> The model proposed a stargazer at a telescope under a turning zodiac, to pair with NUMERON's fortune teller. Michael: "Yes, and if we need to make the cart bigger, then do so."</p>
+<p><strong>Build 0.4, 2026-12-23.</strong> The title screen.</p>
+<ul>
+<li>It fitted the last empty slice of 2K, with 76 bytes to spare, so the cartridge stays at 32K.</li>
+<li>A colour for each row suits a dusk sky: blue at the top, down through violet and red to a yellow horizon, with green ground. The first sketch had two arches with the signs between them. The inner one ran through the stargazer's hat, so it went.</li>
+<li>A sign is taken off just after the picture and put back a dot further along just before the next one, so no sign ever blinks. One sign moves in each frame. All seven that may be up have moved after seven frames, and a whole turn takes 28 seconds.</li>
+<li>The tests found a fault within a second of the last sign setting: one place too many was looked up, and the cartridge crashed after about 15 seconds.</li>
+<li>Two minutes with nothing touched brings the title back from anywhere.</li>
+</ul>
+<p><strong>Michael on two people.</strong> Asked whether to make a 64K copy to try on his Harmony, and then start on comparing two people: "Yes."</p>
+<p><strong>Build 0.5, 2026-12-23.</strong> Two people compared, and a 64K cartridge.</p>
+<ul>
+<li>A 64K copy of build 0.4, with the title in the new half, ran in the second emulator. Build 0.5 is 64K itself, so it is the one to try on a console, beside the 32K build 0.4. Forum posts put the Harmony's limit at 32K and the UnoCart's at 64K, so the Harmony may well refuse it.</li>
+<li>Fire held used to ask for a new date. There are now three or four things to do next, so it opens a short menu.</li>
+<li>The tradition's own measure for two people is how far apart their signs are. It gives seven answers, each with a name, a colour and a line across the wheel. Five bodies by seven distances is 35 pieces for each voice.</li>
+<li>The two symbols of a pair are the same, so when both fall in one place the friend's goes to the middle.</li>
+<li>Every dot is turned over, so two equal lines would cancel out. Each of the five lines has a circle of its own to end on.</li>
+<li>The tests found a real fault: going back to the first person's chart in the dry voice put the Sun a sign early, because the voice is kept in the same byte as the cusp.</li>
+</ul>
+<p><strong>Waiting for Michael.</strong> Does the 64K cartridge run on the UnoCart, and on the Harmony? Is the menu the right way in, and are the words right for friends? Then the manual, the box and the page.</p>
+<p><strong>Michael, after build 0.5.</strong> "Please commit and push. Have we been keeping the journal up to date on ASTRON?" The journal had an entry for every build. The project had no repository on GitHub, so a private one was made. Before it is public, the licence question in <code>BRIEF.md</code> needs an answer.</p>
+<p><strong>Public, 2026-12-23.</strong> Michael: "Make it public." The licence question was checked first: the repository holds none of the app's code or the Swiss Ephemeris's, only dates, signs and fitted numbers.</p>
+<p><strong>The web page, 2026-12-23.</strong> Michael asked for a landing page. It has the cartridge to play, and takes its colours from the title's dusk sky. The stargazer at the top is made from the title's own dots, with the twelve signs turning behind.</p>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  ASTRON is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code>JOURNAL.md</code> in the <a href="https://github.com/retroverse-studios/astron-2600">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>

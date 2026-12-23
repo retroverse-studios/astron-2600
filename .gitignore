@@ -10,3 +10,5 @@ __pycache__/
 
 # the full record of each session, kept on Michael's machine
 journal-raw/
+
+node_modules/

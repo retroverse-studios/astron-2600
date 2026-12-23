@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASTRON: an astrology toy for the Atari 2600</title>
+<meta name="description" content="Enter a birth date and watch the Sun, the Moon and eight planets take their places. An astrology toy for the Atari 2600 that plays in your browser.">
+<meta property="og:title" content="ASTRON for the Atari 2600">
+<meta property="og:description" content="Enter a birth date and watch the Sun, the Moon and eight planets take their places. An astrology toy for the Atari 2600 that plays in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://astron-2600.retroverse.studio/">
+<meta property="og:image" content="https://astron-2600.retroverse.studio/assets/card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://astron-2600.retroverse.studio/">
+<meta name="theme-color" content="#141a48">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">ASTRON</a>
+  <nav>
+    <a href="#play">Play</a>
+    <a href="#sky">The sky</a>
+    <a href="#two">Two people</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <p class="over">An astrology toy for the Atari 2600</p>
+  <h1>ASTRON</h1>
+  <p class="lede">What was the sky doing the day you were born? Enter the date, and the Sun, the Moon and eight planets take their places, one note at a time. Then read what the old tradition says about each.</p>
+  <div class="buttons">
+    <a class="btn go" href="#play">Play in your browser</a>
+    <a class="btn" href="astron.bin" download>Download the ROM</a>
+  </div>
+  <!-- scene: made by tools/site_art.py -->
+  <svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 18 96 53" role="img" aria-label="A stargazer in a wide hat at a telescope on a hill, with the twelve signs of the zodiac turning overhead"><style>.ring{fill:#ffe9ad;transform-origin:48px 66px;animation:turn 120s linear infinite}.star{fill:#fff;animation:out 7.7s steps(1) infinite}@keyframes turn{to{transform:rotate(360deg)}}@keyframes out{92%{opacity:0}}@media (prefers-reduced-motion:reduce){.ring,.star{animation:none}}</style><g><path class="star" style="animation-delay:-0.0s" d="M6 23h1v1h-1z"/><path class="star" style="animation-delay:-0.7s" d="M16 21h1v1h-1z"/><path class="star" style="animation-delay:-1.4s" d="M80 22h1v1h-1z"/><path class="star" style="animation-delay:-2.1s" d="M90 26h1v1h-1z"/><path class="star" style="animation-delay:-2.8s" d="M21 47h1v1h-1z"/><path class="star" style="animation-delay:-3.5s" d="M50 37h1v1h-1z"/><path class="star" style="animation-delay:-4.2s" d="M72 45h1v1h-1z"/><path class="star" style="animation-delay:-4.9s" d="M66 49h1v1h-1z"/><path class="star" style="animation-delay:-5.6s" d="M70 57h1v1h-1z"/><path class="star" style="animation-delay:-6.3s" d="M19 56h1v1h-1z"/></g><g class="ring"><path transform="rotate(0 48 66) translate(48 27)" d="M-2.5 -3.5h2v1h-2zM0.5 -3.5h2v1h-2zM-3.5 -2.5h1v1h-1zM-0.5 -2.5h1v1h-1zM2.5 -2.5h1v1h-1zM-3.5 -1.5h1v1h-1zM-0.5 -1.5h1v1h-1zM2.5 -1.5h1v1h-1zM-0.5 -0.5h1v1h-1zM-0.5 0.5h1v1h-1zM-0.5 1.5h1v1h-1zM-0.5 2.5h1v1h-1z"/><path transform="rotate(-30 48 66) translate(48 27)" d="M-3.5 -3.5h1v1h-1zM2.5 -3.5h1v1h-1zM-2.5 -2.5h1v1h-1zM1.5 -2.5h1v1h-1zM-1.5 -1.5h3v1h-3zM-2.5 -0.5h1v1h-1zM1.5 -0.5h1v1h-1zM-2.5 0.5h1v1h-1zM1.5 0.5h1v1h-1zM-2.5 1.5h1v1h-1zM1.5 1.5h1v1h-1zM-1.5 2.5h3v1h-3z"/><path transform="rotate(-60 48 66) translate(48 27)" d="M-3.5 -3.5h7v1h-7zM-1.5 -2.5h1v1h-1zM0.5 -2.5h1v1h-1zM-1.5 -1.5h1v1h-1zM0.5 -1.5h1v1h-1zM-1.5 -0.5h1v1h-1zM0.5 -0.5h1v1h-1zM-1.5 0.5h1v1h-1zM0.5 0.5h1v1h-1zM-1.5 1.5h1v1h-1zM0.5 1.5h1v1h-1zM-3.5 2.5h7v1h-7z"/><path transform="rotate(-90 48 66) translate(48 27)" d="M-2.5 -3.5h5v1h-5zM-3.5 -2.5h1v1h-1zM-1.5 -2.5h1v1h-1zM2.5 -2.5h1v1h-1zM-2.5 -1.5h1v1h-1zM1.5 0.5h1v1h-1zM-3.5 1.5h1v1h-1zM0.5 1.5h1v1h-1zM2.5 1.5h1v1h-1zM-2.5 2.5h5v1h-5z"/><path transform="rotate(-120 48 66) translate(48 27)" d="M-1.5 -3.5h3v1h-3zM-2.5 -2.5h1v1h-1zM1.5 -2.5h1v1h-1zM-2.5 -1.5h1v1h-1zM1.5 -1.5h1v1h-1zM-1.5 -0.5h1v1h-1zM0.5 -0.5h1v1h-1zM-3.5 0.5h2v1h-2zM0.5 0.5h1v1h-1zM-3.5 1.5h2v1h-2zM0.5 1.5h1v1h-1zM2.5 1.5h1v1h-1zM0.5 2.5h2v1h-2z"/><path transform="rotate(-150 48 66) translate(48 27)" d="M-3.5 -3.5h2v1h-2zM-0.5 -3.5h1v1h-1zM-3.5 -2.5h1v1h-1zM-1.5 -2.5h1v1h-1zM0.5 -2.5h1v1h-1zM-3.5 -1.5h1v1h-1zM-1.5 -1.5h1v1h-1zM0.5 -1.5h2v1h-2zM-3.5 -0.5h1v1h-1zM-1.5 -0.5h1v1h-1zM0.5 -0.5h1v1h-1zM2.5 -0.5h1v1h-1zM-3.5 0.5h1v1h-1zM-1.5 0.5h1v1h-1zM0.5 0.5h2v1h-2zM-3.5 1.5h1v1h-1zM-1.5 1.5h1v1h-1zM0.5 1.5h1v1h-1zM-0.5 2.5h1v1h-1zM1.5 2.5h1v1h-1z"/><path transform="rotate(-180 48 66) translate(48 27)" d="M-1.5 -3.5h3v1h-3zM-2.5 -2.5h1v1h-1zM1.5 -2.5h1v1h-1zM-2.5 -1.5h1v1h-1zM1.5 -1.5h1v1h-1zM-3.5 -0.5h3v1h-3zM0.5 -0.5h3v1h-3zM-3.5 1.5h7v1h-7z"/><path transform="rotate(-210 48 66) translate(48 27)" d="M-3.5 -3.5h2v1h-2zM-0.5 -3.5h1v1h-1zM-3.5 -2.5h1v1h-1zM-1.5 -2.5h1v1h-1zM0.5 -2.5h1v1h-1zM-3.5 -1.5h1v1h-1zM-1.5 -1.5h1v1h-1zM0.5 -1.5h1v1h-1zM-3.5 -0.5h1v1h-1zM-1.5 -0.5h1v1h-1zM0.5 -0.5h1v1h-1zM-3.5 0.5h1v1h-1zM-1.5 0.5h1v1h-1zM0.5 0.5h1v1h-1zM2.5 0.5h1v1h-1zM-3.5 1.5h1v1h-1zM-1.5 1.5h1v1h-1zM0.5 1.5h3v1h-3zM0.5 2.5h3v1h-3z"/><path transform="rotate(-240 48 66) translate(48 27)" d="M-0.5 -3.5h4v1h-4zM1.5 -2.5h2v1h-2zM0.5 -1.5h1v1h-1zM2.5 -1.5h1v1h-1zM-3.5 -0.5h1v1h-1zM-0.5 -0.5h1v1h-1zM2.5 -0.5h1v1h-1zM-2.5 0.5h2v1h-2zM-2.5 1.5h2v1h-2zM-3.5 2.5h1v1h-1zM-0.5 2.5h1v1h-1z"/><path transform="rotate(-270 48 66) translate(48 27)" d="M-3.5 -3.5h1v1h-1zM-0.5 -3.5h1v1h-1zM-3.5 -2.5h1v1h-1zM-1.5 -2.5h1v1h-1zM0.5 -2.5h1v1h-1zM-3.5 -1.5h2v1h-2zM0.5 -1.5h1v1h-1zM-3.5 -0.5h1v1h-1zM0.5 -0.5h2v1h-2zM-3.5 0.5h1v1h-1zM0.5 0.5h1v1h-1zM2.5 0.5h1v1h-1zM0.5 1.5h2v1h-2zM-1.5 2.5h2v1h-2z"/><path transform="rotate(-300 48 66) translate(48 27)" d="M-2.5 -3.5h1v1h-1zM1.5 -3.5h1v1h-1zM-3.5 -2.5h1v1h-1zM-1.5 -2.5h1v1h-1zM0.5 -2.5h1v1h-1zM2.5 -2.5h1v1h-1zM-0.5 -1.5h1v1h-1zM-2.5 0.5h1v1h-1zM1.5 0.5h1v1h-1zM-3.5 1.5h1v1h-1zM-1.5 1.5h1v1h-1zM0.5 1.5h1v1h-1zM2.5 1.5h1v1h-1zM-0.5 2.5h1v1h-1z"/><path transform="rotate(-330 48 66) translate(48 27)" d="M-3.5 -3.5h1v1h-1zM2.5 -3.5h1v1h-1zM-2.5 -2.5h1v1h-1zM1.5 -2.5h1v1h-1zM-2.5 -1.5h1v1h-1zM1.5 -1.5h1v1h-1zM-3.5 -0.5h7v1h-7zM-2.5 0.5h1v1h-1zM1.5 0.5h1v1h-1zM-2.5 1.5h1v1h-1zM1.5 1.5h1v1h-1zM-3.5 2.5h1v1h-1zM2.5 2.5h1v1h-1z"/></g><path d="M-400 66h900v6h-900z" fill="#0d1f1c"/><path fill="#0d1f1c" d="M30 38h6v1h-6zM59 38h3v1h-3zM30 39h7v1h-7zM57 39h5v1h-5zM29 40h4v1h-4zM34 40h4v1h-4zM56 40h7v1h-7zM29 41h3v1h-3zM35 41h3v1h-3zM56 41h7v1h-7zM29 42h4v1h-4zM34 42h5v1h-5zM53 42h2v1h-2zM57 42h6v1h-6zM28 43h12v1h-12zM51 43h5v1h-5zM57 43h7v1h-7zM26 44h17v1h-17zM49 44h7v1h-7zM58 44h4v1h-4zM25 45h20v1h-20zM47 45h10v1h-10zM58 45h2v1h-2zM30 46h9v1h-9zM46 46h9v1h-9zM29 47h6v1h-6zM37 47h3v1h-3zM45 47h10v1h-10zM29 48h11v1h-11zM43 48h8v1h-8zM52 48h4v1h-4zM29 49h17v1h-17zM48 49h1v1h-1zM52 49h4v1h-4zM29 50h10v1h-10zM41 50h3v1h-3zM52 50h2v1h-2zM55 50h2v1h-2zM30 51h8v1h-8zM52 51h2v1h-2zM55 51h2v1h-2zM29 52h1v1h-1zM32 52h6v1h-6zM51 52h2v1h-2zM55 52h2v1h-2zM28 53h3v1h-3zM33 53h4v1h-4zM41 53h4v1h-4zM51 53h2v1h-2zM56 53h2v1h-2zM27 54h5v1h-5zM38 54h7v1h-7zM51 54h2v1h-2zM56 54h2v1h-2zM27 55h17v1h-17zM50 55h2v1h-2zM56 55h2v1h-2zM26 56h16v1h-16zM50 56h2v1h-2zM57 56h2v1h-2zM26 57h12v1h-12zM50 57h2v1h-2zM57 57h2v1h-2zM26 58h5v1h-5zM32 58h7v1h-7zM50 58h2v1h-2zM58 58h2v1h-2zM26 59h4v1h-4zM33 59h6v1h-6zM49 59h2v1h-2zM58 59h2v1h-2zM26 60h5v1h-5zM32 60h7v1h-7zM49 60h2v1h-2zM58 60h2v1h-2zM26 61h13v1h-13zM49 61h2v1h-2zM59 61h2v1h-2zM25 62h10v1h-10zM36 62h4v1h-4zM49 62h2v1h-2zM59 62h2v1h-2zM25 63h9v1h-9zM37 63h3v1h-3zM48 63h2v1h-2zM60 63h2v1h-2zM25 64h43v1h-43zM20 65h56v1h-56zM0 66h96v1h-96zM0 67h96v1h-96zM0 68h21v1h-21zM24 68h23v1h-23zM50 68h23v1h-23zM76 68h20v1h-20zM0 69h8v1h-8zM11 69h85v1h-85zM0 70h33v1h-33zM36 70h24v1h-24zM63 70h23v1h-23zM89 70h7v1h-7zM0 71h96v1h-96zM0 72h96v1h-96z"/></svg>
+</div></div>
+
+<div class="wrap">
+<section id="play">
+  <h2>Look up</h2>
+  <p class="sub">Build 0.5, running in a 2600 emulator in your browser. It is still being made. Nothing you enter leaves the page.</p>
+  <div class="player">
+    <div>
+      <div class="screen" id="screen" tabindex="0" aria-label="The cartridge's screen. Click it, then use the arrow keys and Space.">
+        <canvas id="tv"></canvas>
+        <div class="cover" id="cover">
+          <button class="btn go" id="power" type="button">Switch on</button>
+          <span class="small" id="status" role="status"></span>
+        </div>
+      </div>
+      <div class="pad" id="pad" aria-hidden="true">
+        <div class="pad-stick"><i></i><i></i><i></i><i></i></div>
+        <div class="pad-fire">FIRE</div>
+      </div>
+      <p class="keys small touch">The pad is the joystick: slide your thumb to a side.</p>
+      <p class="keys small mouse">Click the screen, then use the arrow keys for the joystick and Space for fire. A gamepad works too.</p>
+    </div>
+    <div>
+      <h3>Controls</h3>
+      <table class="controls">
+        <tr><td>Up, down</td><td>Change the date, or the voice on a page</td></tr>
+        <tr><td>Left, right</td><td>Move between day, month and year, or go round the planets</td></tr>
+        <tr><td>Fire</td><td>Go on, open a page, or go back to the wheel</td></tr>
+        <tr><td>Hold fire</td><td>For a second, on the wheel or a page: a friend, or another date</td></tr>
+        <tr><td>RESET</td><td>Back to the date</td></tr>
+      </table>
+      <div class="switches" role="group" aria-label="Console switches">
+        <button class="btn" id="reset" type="button" disabled>RESET</button>
+        <button class="btn" id="sound" type="button">Sound on</button>
+      </div>
+      <p class="small">The ROM is a 64K cartridge of type 3E. It plays in Stella, where F2 is RESET. There is a <a href="https://github.com/retroverse-studios/astron-2600/raw/main/downloads/astron-0.4-32k.bin">32K build</a> too, without the part for two people.</p>
+    </div>
+  </div>
+</section>
+
+<section id="sky">
+  <h2>Your sky that day</h2>
+  <p class="sub">The places are real astronomy, for any day from 1900 to 2099. The meanings belong to the tradition, and nothing here predicts anything.</p>
+  <div class="three">
+    <figure><img src="img/sun.png" width="640" height="424" loading="lazy" alt="THE SUN WAS IN CANCER, with the wheel of twelve signs and the Sun at its place"><figcaption><b>The Sun finds your day</b>It runs round the wheel, slows down, and stops where it was.</figcaption></figure>
+    <figure><img src="img/chart.png" width="640" height="424" loading="lazy" alt="The whole wheel in rainbow colours with ten symbols inside it"><figcaption><b>Everyone else arrives</b>The Moon and eight planets come out one at a time, each with a note.</figcaption></figure>
+    <figure><img src="img/page.png" width="640" height="424" loading="lazy" alt="Moon in Aquarius: THE MOON IS YOUR HEART, AFTER DARK, IN SLIPPERS. YOU LOVE THE WHOLE WORLD. IT IS ALSO ALL RIGHT TO LOVE THE CAT BEST."><figcaption><b>Read about each one</b>There are 240 pages, in a warm voice and a dry one. This is the warm one.</figcaption></figure>
+  </div>
+</section>
+
+<section id="two">
+  <h2>You and a friend</h2>
+  <p class="sub">Put two birthdays on one wheel. Each pair gets a line between them, and a name for how far apart their signs are: twins, neighbours, good friends, sparks, in tune, a puzzle or opposites. There is no score out of a hundred.</p>
+  <div class="three">
+    <figure><img src="img/pair.png" width="640" height="424" loading="lazy" alt="THE SUN: IN TUNE. Two Suns on a blue wheel with a line between them"><figcaption><b>Five pairs</b>Your Sun and theirs, your Moon and theirs, then Mercury, Venus and Mars.</figcaption></figure>
+    <figure><img src="img/five.png" width="640" height="424" loading="lazy" alt="THE FIVE TOGETHER: five lines across a rainbow wheel"><figcaption><b>All five at once</b>Every two people draw a pattern of their own.</figcaption></figure>
+    <figure><img src="img/all.png" width="640" height="424" loading="lazy" alt="GOOD WEATHER. EASY 3, SPARKS 0, ODD 2. YOU TWO ARE EASY COMPANY. PACK A BASKET. THE SUN WILL COME OUT."><figcaption><b>And what it adds up to</b>Easy, sparks and odd, counted. The words suit friends as well as couples.</figcaption></figure>
+  </div>
+</section>
+
+<section id="made">
+  <h2>Who made this, and how</h2>
+  <div class="prose">
+    <p>ASTRON was made with the help of generative AI models, under the direction of Michael Borck. The models wrote the program, the words and this page, and drew the pictures. <a href="ai-use.html">How AI was used</a> says which parts, and how the work is checked. <a href="journal.html">The journal</a> tells how it came about.</p>
+    <p>The signs and places were worked out with the <a href="https://www.astro.com/swisseph/">Swiss Ephemeris</a>. The code is on <a href="https://github.com/retroverse-studios/astron-2600">GitHub</a>. If you would rather be added up than looked up, try <a href="https://numeron-2600.retroverse.studio/">NUMERON</a>, and there is more 2600 work at <a href="https://2600.retroverse.studio/">2600.retroverse.studio</a>.</p>
+  </div>
+</section>
+</div>
+</main>
+
+<footer><div class="wrap">
+  ASTRON is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  Nothing here predicts anything.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+
+<script src="player/player.js"></script>
+<script src="pad.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var screen = $('screen'), cover = $('cover'), power = $('power'), note = $('status'), reset = $('reset'), sound = $('sound');
+  if (!window.AstronPlayer) {
+    power.disabled = true;
+    note.textContent = 'The player did not load. Reload the page to try again.';
+    return;
+  }
+  var player = window.AstronPlayer.mount({ canvas: $('tv'), rom: 'astron.bin', worker: 'player/worker.js', keys: screen });
+  window.AstronPad.mount(screen, $('pad'));
+  power.addEventListener('click', function () {
+    power.disabled = true;
+    note.textContent = 'Loading...';
+    player.start().then(function () {
+      cover.hidden = true;
+      reset.disabled = false;
+      screen.focus({ preventScroll: true });
+    }).catch(function (e) {
+      power.disabled = false;
+      note.textContent = 'The emulator could not start: ' + e.message;
+    });
+  });
+  // RESET is held while the button is down, and for a tenth of a second at least.
+  var since = 0, isDown = false;
+  function down(e) { e.preventDefault(); if (!isDown) { isDown = true; since = Date.now(); player.reset(true); } }
+  function up() {
+    if (!isDown) return;
+    isDown = false;
+    setTimeout(function () { player.reset(false); }, Math.max(0, 100 - (Date.now() - since)));
+    screen.focus({ preventScroll: true });
+  }
+  reset.addEventListener('pointerdown', down);
+  reset.addEventListener('pointerup', up);
+  reset.addEventListener('pointerleave', up);
+  reset.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') down(e); });
+  reset.addEventListener('keyup', up);
+  var soundOn = true;
+  sound.addEventListener('click', function () {
+    soundOn = !soundOn;
+    player.sound(soundOn);
+    sound.textContent = soundOn ? 'Sound on' : 'Sound off';
+    screen.focus({ preventScroll: true });
+  });
+  screen.addEventListener('keydown', function (e) {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].indexOf(e.key) !== -1 && e.target === screen) e.preventDefault();
+  });
+  window.addEventListener('resize', function () { player.resize(); });
+})();
+</script>
+</body>
+</html>

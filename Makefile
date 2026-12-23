@@ -35,5 +35,13 @@ test-app:
 	node tools/sky_app.mjs build/sky.bin
 	$(PY) tools/check_sky.py build/sky.bin
 
-.PHONY: all test test-app
+# The web page's ROM and document pages, in site/. Needs pandoc and the studio's
+# landing-kit beside this folder. tools/site_art.py draws the page's picture, and
+# site/index.html holds a copy of it.
+site: $(ROM)
+	cp $(ROM) site/$(NAME).bin
+	node ../landing-kit/pages.mjs
+	node ../landing-kit/pages.mjs check
+
+.PHONY: all test test-app site
 .DELETE_ON_ERROR:

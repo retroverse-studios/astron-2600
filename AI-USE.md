@@ -12,6 +12,7 @@ Build 0.5, made on 2026-12-23: the title screen, the date, the wheel, the Sun la
 - **Code.** Wrote the program in assembly, and the Python that makes its pictures and its lists of days. Worked out the sums that place the Moon and planets. The date entry, the display and the copying routines come from our *NUMERON*, *Many Worlds* and the studio's lab kit, which were also written with generative AI models.
 - **Text.** Wrote the words of the pages in both voices, from the common meanings of the signs and planets.
 - **Art and sound.** Drew the title's stargazer, the wheel, the signs and the lettering as shapes in a script, and chose the colours and sounds.
+- **Web page.** Wrote and built the page, and drew its picture from the title's own dots.
 - **Tests.** Wrote the checks described below.
 
 More than one model may be used as the work goes on.

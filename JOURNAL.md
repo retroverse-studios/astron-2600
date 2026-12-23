@@ -66,3 +66,5 @@ What was asked, what came back, what was turned down and why, in the order it ha
 **Michael, after build 0.5.** "Please commit and push. Have we been keeping the journal up to date on ASTRON?" The journal had an entry for every build. The project had no repository on GitHub, so a private one was made. Before it is public, the licence question in `BRIEF.md` needs an answer.
 
 **Public, 2026-12-23.** Michael: "Make it public." The licence question was checked first: the repository holds none of the app's code or the Swiss Ephemeris's, only dates, signs and fitted numbers.
+
+**The web page, 2026-12-23.** Michael asked for a landing page. It has the cartridge to play, and takes its colours from the title's dusk sky. The stargazer at the top is made from the title's own dots, with the twelve signs turning behind.

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASTRON for the Atari 2600: brief · ASTRON for the Atari 2600</title>
+<meta name="description" content="Written 2026-12-23. The second of two small cartridges, after NUMERON. Michael agreed to a folder of its own, to the first piece, and to the name on 2026-12-22 and 23. Everything marked proposed…">
+<meta property="og:title" content="ASTRON for the Atari 2600: brief">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#141a48">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="page-brief">
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./">ASTRON</a>
+  <nav>
+    <a href="./#play">Play</a>
+    <a href="./#sky">The sky</a>
+    <a href="./#two">Two people</a>
+    <a href="ai-use.html">How made</a>
+  </nav>
+</div></header>
+
+<header class="doc-head"><div class="wrap">
+  <p class="over">ASTRON, for the Atari 2600</p>
+  <h1>ASTRON for the Atari 2600: brief</h1>
+  
+</div></header>
+
+<main class="wrap doc-wrap">
+  
+  <article class="doc">
+<p>Written 2026-12-23. The second of two small cartridges, after <a href="https://numeron-2600.retroverse.studio/">NUMERON</a>. Michael agreed to a folder of its own, to the first piece, and to the name on 2026-12-22 and 23. Everything marked <em>proposed</em> is open.</p>
+<h2 id="what-it-is">What it is</h2>
+<p>An astrology toy. Enter a birth date and see where the sky's bodies were on the zodiac, as a small chart. Then read what the tradition says about it. It is a small relative of the ASTRON app.</p>
+<p>The positions are real astronomy. The meanings belong to the tradition, and nothing here predicts anything.</p>
+<h2 id="the-chart">The chart</h2>
+<p>Michael asked on 2026-12-23 whether a simplified chart could be drawn, perhaps as part of the final report. Yes, and the first piece has the wheel: twelve signs round a ring, with the Sun inside it. The dots of this display are close to square, so it is round.</p>
+<p>The whole chart, built 2026-12-23, after a sketch (<code>art/chart-sketch.png</code>):</p>
+<ul>
+<li>One line of words, and a wheel under it that fills the rest of the screen. The ten bodies go inside, each with its own symbol.</li>
+<li>They come out one at a time, each with a note, its sign's name, and its sign's colour over the whole wheel. When all are out, the wheel is a rainbow. A row of the picture has one colour, so a planet cannot have a colour of its own beside another.</li>
+<li>The stick goes round them. The one chosen blinks. Where planets crowd, some symbols are moved, so the one chosen has a mark at the ring where it really was.</li>
+<li>Fire on a body opens its page, and fire there comes back.</li>
+<li>No houses, no rising sign and no lines between planets. The first two need a birth time and place.</li>
+</ul>
+<h2 id="two-people">Two people</h2>
+<p>Built 2026-12-23. Fire held on the chart or a page asks what next, and one answer is a friend.</p>
+<ul>
+<li>The Sun, Moon, Mercury, Venus and Mars of the two are set side by side on one wheel, with a line between each pair. The sixth view has all five lines.</li>
+<li>What counts is how far apart the signs are, nought to six: twins, neighbours, good friends, sparks, in tune, a puzzle, opposites. Each has a colour.</li>
+<li>Each body has a piece for each distance, in both voices: 70, and 8 for all five together. That page counts easy, sparks and odd. There is no score out of a hundred.</li>
+<li>The slow five are left out, since friends of an age share them.</li>
+<li>The words are for friends as well as couples.</li>
+</ul>
+<h2 id="the-title">The title</h2>
+<p>Built 2026-12-23. A stargazer looks through a telescope at dusk while the twelve signs go over, rising on the left and setting on the right. It pairs with NUMERON's fortune teller. Fire sends a rainbow up the sky, and then the date is asked for. Two minutes with nothing touched brings the title back, and the next person starts afresh.</p>
+<h2 id="what-needs-a-time-of-birth">What needs a time of birth</h2>
+<p>Everything but the Moon moves slowly enough that a date will usually do. The Moon spends about two and a half days in a sign, so on many dates it changes sign. Then its line takes turns, as in "MOON IN LEO" and "THEN IN VIRGO". The chart puts each body where it was at noon, Universal Time.</p>
+<h2 id="the-pages">The pages</h2>
+<p>Built 2026-12-23. Michael agreed to two voices, warm and dry, as in NUMERON.</p>
+<ul>
+<li>A page has two lines about the body, and up to four about its sign. Up and down change the voice, left and right the body.</li>
+<li>The Sun, the Moon, Mercury, Venus and Mars have their own words in every sign: 120 pieces over the two voices.</li>
+<li>Jupiter, Saturn, Uranus, Neptune and Pluto stay in a sign for a year or many years, so everyone of an age has the same. They share one piece for each sign, after an opening of their own.</li>
+<li>That makes 240 pages from 164 pieces, in 5.3K. Words of their own for the slow five as well would have needed about 2K more, and there would be no room for a title.</li>
+</ul>
+<h2 id="the-sums">The sums</h2>
+<ul>
+<li><strong>The Sun.</strong> The day of each month on which it changed sign, 1900 to 2099, comes from the app's engine (the Swiss Ephemeris) through <code>tools/sun_days.mjs</code>. It packs to 600 bytes. Days are in Universal Time, so a birthday the day before or after a cusp may belong to it, in some time zones. The cartridge does not say that yet.</li>
+<li><strong>The rest: signs.</strong> Lists of the days each changed sign, 1900 to 2099, from the same engine: 13K in all, 4K of it the Moon's 32,084 changes at a bit each. The signs are exact to the day.</li>
+<li><strong>The rest: places.</strong> Worked out on the console, from a small orbit for each planet and three waves for the Moon, fitted to the engine's places. The worst is under 3 degrees out, Mars. The chart's steps are 5 degrees, and every body is within one step on every day.</li>
+<li><strong>The size.</strong> It was 32K up to build 0.4, and is 64K now. The readings left one slice of 2K empty, and the title fills it. Two people compared needed more, and Michael agreed on 2026-12-23 to a larger one. 10 slices of 2K are empty. Forum posts put a Harmony's limit at 32K of ROM, and an UnoCart's at 64K. <em>To be tried on both.</em> <code>downloads/astron-0.4-32k.bin</code> is the last at 32K, to compare.</li>
+<li><strong>The licence.</strong> The app is under the AGPL. This repository holds none of its code: the script asks the app for days, and the days are kept here. Checked on 2026-12-23, before publishing: no code of the app's or of the Swiss Ephemeris is here, only dates, signs and fitted numbers. Two scripts in <code>tools/</code> call the app if it is beside this folder, and the cartridge does not need them.</li>
+</ul>
+<h2 id="controls">Controls</h2>
+<p>As in NUMERON: the joystick and fire do everything, fire goes on, fire held for a second asks what next, and RESET and SELECT have in-game ways to do the same.</p>
+<h2 id="order-of-work">Order of work</h2>
+<ol type="1">
+<li>The date, the wheel, and the Sun landing on its sign. Built 2026-12-23, build 0.1. Michael: "Looks great, please keep going."</li>
+<li>The Moon, the planets and the whole chart. Built 2026-12-23, build 0.2.</li>
+<li>The readings, for each body and sign, opened from the chart. Built 2026-12-23, build 0.3.</li>
+<li>Two people compared. Built 2026-12-23, build 0.5.</li>
+<li>The title screen. Built 2026-12-23, build 0.4.</li>
+<li>The web page. Built 2026-12-23.</li>
+<li>The manual and the box.</li>
+</ol>
+
+  </article>
+</main>
+
+<footer><div class="wrap">
+  ASTRON is a <a href="https://2600.retroverse.studio/">RetroVerse Studios</a> cartridge for the Atari 2600, made with the help of generative AI models: <a href="ai-use.html">how</a>.
+  This page is made from <code>BRIEF.md</code> in the <a href="https://github.com/retroverse-studios/astron-2600">repository</a>.
+  Atari and Atari 2600 are trademarks of their owner, which has no part in this.
+</div></footer>
+</body>
+</html>
