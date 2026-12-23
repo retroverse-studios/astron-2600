@@ -1,6 +1,6 @@
 """Check the cartridge against tools/model.py and tools/wheel.py.
 
-    python3 tests/test_game.py        (after make)
+    python3 tests/test_game.py [lookup] [dates] [pages] [odds] [sums]        (after make)
 
 Drives the ROM in the kit's cycle-exact 6507. The cartridge's own look-up is
 run for every day from 1900 to 2099. Then a set of dates is entered with the
@@ -8,7 +8,8 @@ joystick, all twelve signs and cusp days among them, and what is read off the
 screen is compared: the date, the wheel dot for dot with the Sun at every
 stop, the sign's name and its picture, and the colour. Then the whole chart,
 as each of the ten bodies comes out, dot for dot, and as the stick goes round
-them. The chart's sums are run by themselves for more days, against
+them. All 240 pages are read off the screen, and some reached with the
+joystick, from the chart and back. The chart's sums are run by themselves for more days, against
 tools/sky.py, which tools/check_sky.py holds against the app. Then the ways back,
 the ends of months, buttons at random, and the checks every kit cartridge
 owes: every frame 262 lines, no stray read or write, the stack clear.
@@ -20,10 +21,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "kit", "tools"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from labtest import Lab, report                 # noqa: E402
-from data import MED, MONTHS, columns, med               # noqa: E402
+from data import HELP_WORDS, MED, MONTHS, columns, med               # noqa: E402
 from font import G, uncells                     # noqa: E402
 from model import DAYS, SIGNS, STOPS, sun       # noqa: E402
-import chart, sky, wheel                        # noqa: E402, E401
+import chart, readings, sky, wheel                        # noqa: E402, E401
 
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
 MEDIUM = {tuple(map(tuple, med(ch))): ch for ch in reversed(MED)}     # reversed: 0 and O are one shape, read as 0
@@ -60,8 +61,9 @@ class Game(Lab):
         ram = self.m.e3ram[0]
         return all(ram[c // 3 * 256 + c % 3 * 81:][:60] == b for c, b in enumerate(want))
 
-    def top(self):
-        g = self.grid()
+    def top(self, row=0):
+        """The small words whose top is at this row."""
+        g = self.grid()[row:]
         cell = [tuple("".join("#" if v else "." for v in g[r][c * 4:c * 4 + 4]) for r in range(5)) for c in range(24)]
         return uncells("".join(GLYPH.get(c, "?") for c in cell)).strip()
 
@@ -205,6 +207,119 @@ def lookup():
     return [(not wrong and n == 73049, f"the sign, the cusp and the place on the wheel for all {n} days {wrong[:3]}")]
 
 
+PAGES = [[[readings.page(v, b, s) for s in range(12)] for b in range(10)] for v in range(2)]
+
+
+def same(got, want):
+    """Is this what the screen says? O and 0 are one shape."""
+    return got.replace("O", "0") == want.replace("O", "0")
+
+
+def is_page(g, body, sign, voice, expect):
+    """All of a page: its words, name, picture and colours."""
+    for _ in range(40):
+        if g.z("cstep") == g.sym["RS_END"]:
+            break
+        g.frame()
+    g.frame()
+    what = f"the page {sky.BODIES[body]} {SIGNS[sign]} {readings.VOICES[voice]}"
+    lines = [g.top(20 + 6 * i) for i in range(6)]
+    expect(f"{what} reads {lines}", all(map(same, lines, PAGES[voice][body][sign])))
+    expect(f"{what} is headed {g.top()} {g.middle()}", same(g.top(), sky.BODIES[body] + " IN") and same(g.middle(), SIGNS[sign].center(12)))
+    grid, pic = g.grid(), wheel.centre(SIGNS[sign])
+    expect(f"{what}, its picture", all(grid[57 + y][x] == (40 <= x < 56 and pic[y][x - 40]) for y in range(14) for x in range(96)))
+    expect(f"{what}, the rows between", not any(any(grid[y]) for y in (5, 6, 7, 18, 19, 56, 71, 72, 73, 79)))
+    zc = [g.z("zc", i) for i in range(26)]
+    lit = [i for i in range(12) if zc[i] & 0x0F]
+    expect(f"{what}, its colours {zc}", lit == list(range(12)) and all(z & 0xF0 == HUE[sign] for z in zc[4:17]) and not any(z & 0xF0 for z in zc[:4]))
+
+
+def pages(voice):
+    """Every page in one voice, by asking the cartridge for each. And how long its longest line takes to unpack."""
+    g, wrong = Quick(ROM, SYM), []
+
+    def expect(what, ok):
+        if not ok:
+            wrong.append(what)
+    g.frames(30)
+    g.enter(1987, 7, 14)
+    g.press(fire=True)
+    g.press(fire=True)
+    while g.z("state") != 2:
+        g.frame()
+    g.press(fire=True)
+    g.press(fire=True)
+    while g.z("cstep") != g.sym["CS_DONE"]:
+        g.frame()
+    g.press("R")
+    g.press(fire=True)
+    g.frames(12)
+    expect("in the reader", g.z("room") == 2)
+    m, sym, step, longest, at = g.m, g.sym, g.m.step, [0], []
+
+    def timed():
+        if m.pc == sym["Unpack"] and g.z("curslice") == sym["SL_READ"]:
+            at[:] = [m.clk, m.sp]
+        step()
+        if at and (m.sp - at[1]) & 0xFF == 2:
+            longest[0] = max(longest[0], m.clk - at.pop(0))
+            at.clear()
+    m.step = timed
+    if voice:
+        g.press("D")
+    poke = lambda v, x, i=0: m.ram.__setitem__((sym[v] & 0x7F) + i, x)
+    for b in range(10):
+        for s in range(12):
+            poke("sgn", s, b)
+            poke("csel", (b - 1) % 10)
+            g.press("R")
+            g.n = 100
+            is_page(g, b, s, voice, expect)
+    need = sym["UNP_TICKS"] * 64
+    out = [(not wrong, f"all 120 pages in the {readings.VOICES[voice]} voice {wrong[:3]}"),
+           (0 < longest[0] <= need, f"their longest line takes {longest[0]} cycles to unpack, and asks for {need}")]
+    rest = []
+    g.finish(rest)
+    return out + [r for r in rest if not r[0]]
+
+
+def read(g, places, stops, at, expect):
+    """From the chart to the page about body `at`, round a few pages, and back."""
+    def signs(b):
+        sign, step, _ = places[b]
+        return (sign, (sign + step) % 12) if step else (sign,)
+    turn, voice = 0 if g.z("csel") == 0xFF else g.z("cturn"), g.z("cusp") >> 6 & 1
+    g.press(fire=True)
+    g.frames(12)
+    expect("in the reader", g.z("room") == 2)
+    is_page(g, at, signs(at)[turn], voice, expect)
+    for i, want in enumerate((HELP_WORDS[4] if voice else HELP_WORDS[0], *HELP_WORDS[1:4])):
+        expect(f"the help {i} reads {g.top(74)}", same(g.top(74), want))
+        g.frames(153)
+    for stick in "DDDDUURDRUL":
+        n = len(signs(at))
+        if stick in "RL":
+            at, turn = (at + (1 if stick == "R" else -1)) % 10, 0
+        else:
+            k = (turn * 2 + voice + (1 if stick == "D" else -1)) % (2 * n)
+            turn, voice = k >> 1, k & 1
+        g.press(stick)
+        is_page(g, at, signs(at)[turn], voice, expect)
+    g.press(fire=True)
+    n = 0
+    while g.z("room") != 1 or g.z("cstep") != g.sym["CS_DONE"] or g.z("cl") or g.z("csel") != at:
+        g.frame()
+        n += 1
+        assert n < 200, f"{g.z('room')} {g.z('cstep')} {g.z('csel')} {at} the chart does not come back"
+    expect(f"back on the chart in {n} frames", n < 45)
+    while g.z("cw") % 32 >= 18:
+        g.frame()
+    g.frames(2)
+    expect(f"the chart again, {sky.BODIES[at]} chosen", g.grid()[6:] == chart.drawn(stops, at)[0])
+    expect(f"and its line, {g.top()}", same(g.top(), f"{sky.BODIES[at]} IN {SIGNS[places[at][0]]}"))
+    return at
+
+
 def whole(g, date, expect):
     """The whole chart: each body as it comes out, and then round them with the stick."""
     places = chart.sky(*date)
@@ -220,18 +335,18 @@ def whole(g, date, expect):
 
     def is_up(b, then=False):
         words, s = line(b, then)
-        expect(f"the line reads {g.top()!r}, not {words}", g.top() == words.replace("O", g.top()[words.find("O")]) if "O" in words else g.top() == words)
+        expect(f"the line reads {g.top()!r}, not {words}", same(g.top(), words))
         expect(f"the colour for {words}", all(g.z("zc", i) & 0xF0 == HUE[s] for i in range(26) if i != 20))
     if date[2] % 4 == 0:
         g.press(fire=True)                      # hurry
     for n in range(1500):
-        if g.z("cstep") == 5:
+        if g.z("cstep") == g.sym["CS_DONE"]:
             break
         g.frame()
-        if g.z("cstep") == 4 and not g.z("cl") and g.z("body") != out:
+        if g.z("cstep") == g.sym["CS_WAIT"] and not g.z("cl") and g.z("body") != out:
             out = g.z("body")
             g.frame()
-            if g.z("cstep") != 5:               # hurried, the last one's line is gone at once
+            if g.z("cstep") != g.sym["CS_DONE"]:               # hurried, the last one's line is gone at once
                 is_up(out)
             grid, _ = chart.drawn(stops[:out + 1])
             expect(f"the chart with {out + 1} on it", g.grid()[6:] == grid)
@@ -241,8 +356,12 @@ def whole(g, date, expect):
     g.frames(150)
     expect(f"the chart's words, {g.top()}", g.top() == "STICK: LOOK ROUND IT")
     g.frames(150)
-    expect(f"the chart's words, {g.top()}", g.top() == "FIRE: ANOTHER DATE")
+    expect(f"the chart's words, {g.top()}", g.top() == "FIRE: READ ABOUT IT")
+    g.frames(150)
+    expect(f"the chart's words, {g.top()}", g.top() == "HOLD FIRE: NEW DATE")
     at = None
+    if date[1] % 3 == 0:                        # with none chosen, the Sun's page
+        at = read(g, places, stops, 0, expect)
     for k in range(13 if date in CASES[:4] else 3):         # all the way round, and back, on a few
         stick = "RRDRDRRRRRRLU"[k]
         at = (0 if at is None else (at + 1) % 10) if stick in "RD" else (at - 1) % 10
@@ -259,8 +378,15 @@ def whole(g, date, expect):
         g.frames(150 - g.z("cw") + 8)
         is_up(at, places[at][1] != 0)
         if places[at][1]:
+            if date[1] % 2:                     # to the page from the second sign
+                at = read(g, places, stops, at, expect)
+                continue
             g.frames(150)
             is_up(at)
+    read(g, places, stops, at, expect)
+    if date[2] % 2:                             # and leave from the page
+        g.press(fire=True)
+        g.frames(12)
 
 
 def played(date):
@@ -309,7 +435,8 @@ def played(date):
     whole(g, date, expect)
     how = d % 3
     if how == 0:
-        g.press(fire=True)
+        for _ in range(66):
+            g.frame(fire=True)
     elif how == 1:
         g.press(reset=True)
     else:
@@ -384,19 +511,84 @@ def odds():
     return out
 
 
+def mash(seed):
+    """Buttons at random on the chart and its pages, and then a page and the chart as they should be."""
+    date = (1962, 2, 4)
+    g, wrong, rnd, seen = Quick(ROM, SYM), [], random.Random(seed), set()
+
+    def expect(what, ok):
+        if not ok:
+            wrong.append(what)
+
+    def to_chart():
+        g.enter(*date)
+        g.press(fire=True)
+        g.press(fire=True)
+        while g.z("state") != 2:
+            g.frame()
+        g.press(fire=True)
+        g.press(fire=True)
+        while g.z("cstep") != g.sym["CS_DONE"]:
+            g.frame()
+    g.frames(30)
+    to_chart()
+    for _ in range(600):
+        fire = rnd.random() < .25
+        for _ in range(rnd.choice((1, 1, 2, 3, 12))):
+            g.frame(rnd.choice(("", "U", "D", "L", "R")), fire)
+        seen.add(g.z("room"))
+    g.frames(40)
+    if g.z("room") == 0:
+        to_chart()
+    if g.z("room") == 2:
+        g.press(fire=True)
+        g.frames(40)
+    places = chart.sky(*date)
+    g.press("R")
+    g.frames(4)
+    at = g.z("csel")
+    read(g, places, [s for _, _, s in places], at, expect)
+    out = [(not wrong and {1, 2} <= seen, f"buttons at random on the chart and its pages, {seed} {wrong[:3]}")]
+    rest = []
+    g.finish(rest)
+    return out + [r for r in rest if not r[0]]
+
+
 CASES = [(1987, 7, 14), (1900, 1, 1), (2099, 12, 31), (1980, 2, 29), (2000, 8, 23)]
 CASES += [(1950 + 9 * i, i + 1, DAYS[1950 + 9 * i][i] + k) for i, k in zip(range(12), (0, 1, -1, 5, 0, 7, -8, 0, 7, -2, 3, 0))]
 CASES += [(1961 + i, (i + 3) % 12 + 1, 8) for i in set(range(12)) - {sun(*c)[0] for c in CASES}]        # every sign is played
 
-if __name__ == "__main__":
-    with ProcessPoolExecutor(int(os.environ.get("JOBS", 6))) as pool:
-        a, b = pool.submit(lookup), pool.submit(odds)
+PARTS = ("lookup", "dates", "pages", "odds", "sums")
+
+
+def main(parts):
+    """All the parts, or those named. JOBS says how many run at once."""
+    results = []
+    with ProcessPoolExecutor(int(os.environ.get("JOBS", max(2, (os.cpu_count() or 4) - 1)))) as pool:
+        jobs = {}
+        if "lookup" in parts:
+            jobs["lookup"] = [pool.submit(lookup)]
+        if "odds" in parts:
+            jobs["odds"] = [pool.submit(odds)] + [pool.submit(mash, s) for s in range(4)]
+        if "pages" in parts:
+            jobs["pages"] = [pool.submit(pages, v) for v in range(2)]
+        if "dates" in parts:
+            jobs["dates"] = [pool.submit(played, c) for c in CASES]
         some = days(int(os.environ.get("DAYS", 400)))
-        c = [pool.submit(sums, some[i::12]) for i in range(12)]
-        results = sum(pool.map(played, CASES), []) + b.result() + a.result()
+        c = [pool.submit(sums, some[i::12]) for i in range(12)] if "sums" in parts else []
+        for name in PARTS:
+            for f in jobs.get(name, ()):
+                results += f.result()
         c = [f.result() for f in c]
-    wrong, longest, need = sum((w for w, _, _ in c), []), max(t for _, t, _ in c), c[0][2]
-    results.append((not wrong, f"the sums: nine bodies on {len(some)} days {wrong[:3]}"))
-    results.append((longest <= need, f"their longest piece takes {longest} cycles, and asks for {need}"))
-    results.append(({sun(*c)[0] for c in CASES} == set(range(12)), "every sign was played"))
+    if c:
+        wrong, longest, need = sum((w for w, _, _ in c), []), max(t for _, t, _ in c), c[0][2]
+        results.append((not wrong, f"the sums: nine bodies on {len(some)} days {wrong[:3]}"))
+        results.append((longest <= need, f"their longest piece takes {longest} cycles, and asks for {need}"))
+    results.append(({sun(*c)[0] for c in CASES} == set(range(12)), "every sign is among the dates played"))
     report(results)
+
+
+if __name__ == "__main__":
+    asked = sys.argv[1:] or PARTS
+    assert set(asked) <= set(PARTS), f"the parts are {PARTS}"
+    main(asked)

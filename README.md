@@ -1,12 +1,14 @@
 # ASTRON for the Atari 2600
 
-An astrology toy for the **Atari 2600**. Enter a birth date, and the Sun runs round a wheel of twelve signs and stops where it was that day. Then the Moon and eight planets come out, one at a time, on a whole chart. A companion to [NUMERON](https://numeron-2600.retroverse.studio/).
+An astrology toy for the **Atari 2600**. Enter a birth date, and the Sun runs round a wheel of twelve signs and stops where it was that day. Then the Moon and eight planets come out, one at a time, on a whole chart. Choose one and read its page, in a warm voice or a dry one. A companion to [NUMERON](https://numeron-2600.retroverse.studio/).
 
 The positions are real. The meaning belongs to the tradition, and nothing here predicts anything.
 
-**Status, 2026-12-23:** build 0.2. It has the date, the wheel, the Sun and the whole chart. The readings are to come.
+**Status, 2026-12-23:** build 0.3. It has the date, the wheel, the Sun, the whole chart and its pages. The title screen is to come.
 
 ![The whole chart for 13 July 1987, in the cartridge](art/chart.png)
+
+![A page: Venus in Cancer, in the warm voice](art/page.png)
 
 ## Play it
 
@@ -15,7 +17,8 @@ The positions are real. The meaning belongs to the tradition, and nothing here p
 - **The date.** Up and down change the day, the month or the year; hold to go faster. Left and right move between them. Fire goes on.
 - **The Sun.** Fire hurries it.
 - **The answer.** Fire goes on to the whole chart. If the Sun changed sign that day, both signs take turns.
-- **The chart.** Fire hurries the planets out. Then the stick goes round them: the one chosen blinks, and a small mark at the ring shows where it really was, since in a crowd some symbols are moved to make room. Fire asks for another date.
+- **The chart.** Fire hurries the planets out. Then the stick goes round them: the one chosen blinks, and a small mark at the ring shows where it really was, since in a crowd some symbols are moved to make room. Fire opens the page about it.
+- **A page.** Up and down change the voice, warm or dry. If the body changed sign that day, they go on to the second sign too. Left and right go to the next body. Fire goes back to the chart.
 - Fire held for a second goes back to the date, as RESET and SELECT do.
 
 ## Build
@@ -27,7 +30,8 @@ Needs dasm and Python 3.11 or later. `make` builds it and `make test` checks it.
 | File | What |
 | --- | --- |
 | [`BRIEF.md`](BRIEF.md) | What it is, what is proposed, and the order of work |
-| [`src/game.inc`](src/game.inc), [`src/chart.inc`](src/chart.inc), [`src/ephem.inc`](src/ephem.inc) | The program: the date and the Sun, the whole chart, and the sums for the Moon and planets |
+| [`src/game.inc`](src/game.inc), [`src/chart.inc`](src/chart.inc), [`src/reader.inc`](src/reader.inc), [`src/ephem.inc`](src/ephem.inc) | The program: the date and the Sun, the whole chart, its pages, and the sums for the Moon and planets |
+| [`tools/readings.py`](tools/readings.py) | The words of the pages, and how they are packed |
 | [`tools/wheel.py`](tools/wheel.py) | The wheel and the twelve signs |
 | [`tools/model.py`](tools/model.py), [`tools/sun_days.txt`](tools/sun_days.txt) | The rules, and the days the Sun changed sign |
 | [`tools/sky.py`](tools/sky.py), [`tools/chart.py`](tools/chart.py) | The same sums and the same chart in Python, with how they work |

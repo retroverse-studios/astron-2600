@@ -13,7 +13,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from font import cells  # noqa: E402
 from model import FIRST, SIGNS, STOPS, packed  # noqa: E402
-import chart, sky, wheel  # noqa: E402, E401
+import chart, readings, sky, wheel  # noqa: E402, E401
 
 # The middle line's letters: 7 dots by 5, each row drawn twice.
 MED = {
@@ -46,7 +46,9 @@ MONTHS = "JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split()
 # Every line of small words, centred.
 WORDS = [("BORN", "WHEN WERE YOU BORN?"), ("HELP1", "UP, DOWN  CHANGE IT"), ("HELP2", "LEFT, RIGHT  MOVE"), ("HELP3", "FIRE  GO ON"),
          ("SPIN", "WHERE WAS THE SUN?"), ("SUNIN", "THE SUN WAS IN"), ("CUSP", "A CUSP DAY! TWO SIGNS"), ("CHART", "FIRE: YOUR WHOLE SKY")]
-CHART_WORDS = ["YOUR SKY THAT DAY", "STICK: LOOK ROUND IT", "FIRE: ANOTHER DATE"]
+CHART_WORDS = ["YOUR SKY THAT DAY", "STICK: LOOK ROUND IT", "FIRE: READ ABOUT IT", "HOLD FIRE: NEW DATE"]
+# Under a page. The first says what the other voice is, and is the last when that is the warm one.
+HELP_WORDS = ["UP, DOWN: SAY IT PLAIN", "LEFT, RIGHT: NEXT PLANET", "FIRE: BACK TO THE CHART", "HOLD FIRE: NEW DATE", "UP, DOWN: SAY IT KINDLY"]
 
 
 def med(ch):
@@ -122,7 +124,41 @@ def lists(out, room):
         bytes_(f, sky.SINE)
 
 
+def texts(out):
+    """readings.inc, the tables that unpack the pages' words, and the words themselves: a group may not
+    cross from one slice to the next. They fill slices 12 and 13, what is left of 11 and some of 10."""
+    chars, pairs, packed = readings.pack()
+    packed = [sum(h, []) for g in packed for h in (g[:6], g[6:])]
+    bins = [("Text0", "SL_TEXT", 2048), ("Text1", "[SL_TEXT+1]", 2048), ("TextR", "SL_READ", 455), ("TextC", "SL_CHART", 456)]
+    held, where = [[] for _ in bins], {}
+    for n, k in sorted(((len(g), k) for k, g in enumerate(packed)), reverse=True):
+        i = min((bins[i][2] - len(s) - n, i) for i, s in enumerate(held) if len(s) + n <= bins[i][2])[1]     # the tightest fit
+        where[k] = i, len(held[i])
+        held[i] += packed[k]
+    print("the pages' words:", sum(map(len, packed)), "bytes and", 2 * len(pairs), "of pairs;", [b[2] - len(h) for b, h in zip(bins, held)], "left")
+    for i, (label, _, _) in enumerate(bins):
+        with open(os.path.join(out, label.lower() + ".inc"), "w") as f:
+            f.write(f"; made by tools/data.py from tools/readings.py. Do not edit.\n{label}\n")
+            bytes_(f, held[i])
+    with open(os.path.join(out, "readings.inc"), "w") as f:
+        f.write(f"; made by tools/data.py from tools/readings.py. Do not edit.\nCODE1 = {len(chars) + 2}\nLetters\n")
+        bytes_(f, [0x80, 0x80] + [ord(c) for c in chars])
+        for name, k in (("PairA", 0), ("PairB", 1)):
+            f.write(name + "\n")
+            bytes_(f, [p[k] for p in pairs])
+        at = [(bins[where[k][0]], where[k][1]) for k in range(len(packed))]
+        for name, e in (("GroupLo", [f"<[{b[0]}+{o}]" for b, o in at]), ("GroupHi", [f"[[>[{b[0]}+{o}]]&7]|[{b[1]}*8]" for b, o in at])):
+            f.write(name + "\n")
+            for i in range(0, len(e), 7):
+                f.write("        .byte " + ", ".join(e[i:i + 7]) + "\n")
+        f.write("HelpWords\n")
+        for w in HELP_WORDS:
+            bytes_(f, [ord(c) for c in line(w)])
+        f.write('        include "textr.inc"\n')
+
+
 def main(out):
+    texts(out)
     with open(os.path.join(out, "pics.inc"), "w") as f:
         f.write("; made by tools/data.py from tools/wheel.py and tools/sun_days.txt. Do not edit.\nWheel\n")
         bytes_(f, columns([row[16:80] for row in wheel.wheel()]))       # columns 2 to 9

@@ -5,7 +5,9 @@
 ; sign's name and its sign's colour. After that the stick goes round them: the
 ; one chosen blinks, and a mark at the ring shows where it really was, since in
 ; a crowd some are moved. A body that changed sign that day has two lines,
-; which take turns. Fire, RESET and SELECT go back to the date.
+; which take turns. Fire opens the page about it, reader.inc, which comes back
+; here with bit 7 of cusp set: then the wheel is drawn again and the ten put
+; back at once. Fire held, RESET and SELECT go back to the date.
 ;
 ; Every dot of a symbol or mark is put there by turning it over, so doing it
 ; again takes it away and leaves its neighbours alone. tools/chart.py is the same.
@@ -14,8 +16,9 @@ CS_WHEEL = 0
 CS_SKY  = 1
 CS_TRY  = 2
 CS_STAMP = 3
-CS_WAIT = 4
-CS_DONE = 5
+CS_BACK = 4                     ; back from a page: a symbol
+CS_WAIT = 5
+CS_DONE = 6
 
 HALF_TICKS = 24                 ; half a column of the wheel
 TRY_TICKS = 26                  ; one place tried
@@ -35,21 +38,29 @@ cvis    = en+1                  ; is the chosen one's symbol there? 1 or 0
 cmark   = eb                    ; and its mark?
 
         SUBROUTINE
-ChInit  ldx #ROOM1_END-ROOM0-1
+ChInit  ldy csel
+        ldx #ROOM1_END-ROOM0-1
         lda #0
 .z      sta ROOM0,x
         dex
+        bmi .zd
+        cpx #body-ROOM0-1
+        bne .z
+        bit cusp                ; back from a page: keep pos and sgn
         bpl .z
+.zd     sty cnext               ; and the body chosen
         sta cfast
         sta sfx
         sta sfx+1
         sta sfxt
         sta sfxt+1
+        bit cusp                ; and the page's colours
+        bmi .k
         ldx #25
 .c      sta zc,x
         dex
         bpl .c
-        lda #20
+.k      lda #20
         sta cw
         lda #$FF
         sta csel
@@ -72,39 +83,65 @@ ChWork  cmp #0
         bmi .out
         cmp .need,x
         bcc .out
+        cpx #CS_DONE
+        beq .done
         jsr .go
         lda cstep
         cmp #CS_WAIT
-        bcc .units
-        bne .done
+        bne .units
         lda cl
         bne .units
 .out    rts
 .done   jsr ChAgree             ; carry set: it did something
         bcs .units
         rts
-.need   .byte HALF_TICKS, EPH_TICKS+2, TRY_TICKS, STAMP_TICKS, 4, STAMP_TICKS
+.need   .byte HALF_TICKS, EPH_TICKS+2, TRY_TICKS, STAMP_TICKS, STAMP_TICKS, 4, STAMP_TICKS
 .go     lda .hi,x
         pha
         lda .lo,x
         pha
         rts
-.lo     .byte <(HalfUnit-1), <(SkyUnit-1), <(TryUnit-1), <(OutUnit-1), <(Return-1), <(Return-1)
-.hi     .byte >(HalfUnit-1), >(SkyUnit-1), >(TryUnit-1), >(OutUnit-1), >(Return-1), >(Return-1)
+.lo     .byte <(HalfUnit-1), <(SkyUnit-1), <(TryUnit-1), <(OutUnit-1), <(BackUnit-1), <(Return-1)
+.hi     .byte >(HalfUnit-1), >(SkyUnit-1), >(TryUnit-1), >(OutUnit-1), >(BackUnit-1), >(Return-1)
 
 ; ---------------------------------------------------------------- the controls, and time
         SUBROUTINE
 ChInput lda btnNew
         and #$03
-        bne .date
+        beq .fire
+.d0     jmp .date
+.fire   bit btnNew
+        bpl .t
+        ldx cstep
+        cpx #CS_DONE
+        bne .f
+        lda cturn               ; not in the first half second after the last,
+        bne .f                  ; when it may have been meant to hurry
+        bit csel
+        bpl .f
+        lda cw
+        cmp #30
+        bcc .t
+.f      lda #1                  ; fire: no more waiting
+        sta cfast
+.t      lda cfast
+        beq .nofire
+        ldx #1
+        bit btn
+        bpl .let
+        tax                     ; held for a second: another date
+        inx
+        cpx #60
+        bcs .d0
+.let    stx cfast
         lda cstep
         cmp #CS_DONE
+        bne .nofire
+        bit btn
+        bpl .page
+.nofire lda cstep
+        cmp #CS_DONE
         beq .done
-        bit btnNew
-        bpl .t
-        lda #1                  ; fire: no more waiting
-        sta cfast
-.t      lda cstep
         cmp #CS_WAIT
         bne .out
         lda cw
@@ -131,27 +168,30 @@ ChInput lda btnNew
         lda #0
         sta cturn
         sta cmark
+        sta cfast
         lda #1
         sta cvis
         bne .line
 
+.page   ldx cnext               ; let go: the page about the one chosen, or the Sun
+        bpl .p
+        ldx #0
+.p      cpx csel
+        beq .same
+        stx csel
+        stx cnext
+        lda #0
+        sta cturn
+.same   lda #2
+        bne .room
 .date   lda eday
         sta day
         lda #0
-        sta nextroom
+.room   sta nextroom
         rts
 
 .done   inc cw
-        bit btnNew
-        bpl .stick
-        lda cturn               ; fire: another date. Not in the first half second,
-        bne .date               ; when it may have been meant to hurry
-        bit csel
-        bpl .date
-        lda cw
-        cmp #30
-        bcs .date
-.stick  ldx cnext
+        ldx cnext
         lda joyNew
         and #$A0                ; right or down: the next
         beq .nn
@@ -182,7 +222,7 @@ ChInput lda btnNew
         bpl .line
 .words  ldx cturn
         inx
-        cpx #3
+        cpx #4
         bcc .w
         ldx #0
 .w      stx cturn
@@ -273,9 +313,35 @@ HalfUnit
         jsr AsCol
         lda cw
         bne .out
+        bit cusp
+        bmi .back
         inc cstep               ; the sky next: the date, and the Sun's circle
         lda #ES_DATE
         sta estep
+.out    rts
+.back   lda cusp
+        and #$7F
+        sta cusp
+        lda #CS_BACK
+        sta cstep
+        rts
+
+; BackUnit: a symbol put back where it was. After the last, the stick has them again.
+        SUBROUTINE
+BackUnit
+        ldx body
+        jsr Symbol
+        inc body
+        lda body
+        cmp #10
+        bne .out
+        lda #CS_DONE
+        sta cstep
+        lda #1
+        sta cvis
+        lda #0
+        sta cfast
+        sta cw
 .out    rts
 
 ; SkyUnit: a piece of ephem.inc, or its answer.
@@ -301,13 +367,7 @@ SkyUnit lda estep
 .rest   lda esign
         ora eflag
         sta sgn,x
-.try    txa                     ; keep its place in a spare corner of the picture's RAM
-        clc
-        adc #81
-        tay
-        ldx #2
-        lda estop
-        jsr AsPut
+.try    jsr KeepPlace
         lda #0
         sta tk
         sta tside
@@ -423,7 +483,8 @@ OutUnit ldx body
         sta cl
         lda #CHW
         sta cw
-        inc cstep
+        lda #CS_WAIT
+        sta cstep
         rts
 
 Note    .byte 29, 26, 23, 21, 19, 17, 15, 14, 12, 11
@@ -570,6 +631,11 @@ ChSign  lda sgn,x
 ; A rainbow, or the colour of the sign on the line, brightest in the middle.
         SUBROUTINE
 ChColours
+        lda cstep               ; on the way back, the page's colours stay
+        cmp #CS_BACK
+        beq .r0
+        bit cusp
+        bmi .r0
         ldx csel
         bmi .rain
         jsr ChSign
@@ -600,7 +666,7 @@ ChColours
         bpl .r
         lda #$0E
         sta zc+Z_HEAD
-        rts
+.r0     rts
 .zone   ldy ChZone,x            ; the chart's 25 zones from the top down
         sta zc,y
         rts

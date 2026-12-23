@@ -10,7 +10,7 @@
 ;   FarEph    a piece of ephem.inc's sums
 ;   AsStr     words from a data slice to the picture
 ;   AsPut     one byte to the picture
-;   GetPlace  a body's place on the chart
+;   KeepPlace, GetPlace  a body's place on the chart
 ;   Peek      one byte of a data slice
 ;   Sound, Play0, Play1   the two voices
 
@@ -203,11 +203,18 @@ AsPut   pha
         sta (wp),y
         jmp AsBack
 
-; GetPlace: Y = body X's place, from the spare corner where the chart keeps it.
-GetPlace
-        lda #RAM_PIC
+; The ten bodies' places on the chart, in a RAM bank of their own: the kit
+; clears the picture's between rooms. KeepPlace: estop is body X's. GetPlace: Y = it.
+KeepPlace
+        lda #RAM_KEEP
         sta $3E
-        ldy COL2+81,x
+        lda estop
+        sta $F400,x
+        jmp AsBack
+GetPlace
+        lda #RAM_KEEP
+        sta $3E
+        ldy $F000,x
         jmp AsBack
 
 ; Peek: A = the byte at sptr,Y in slice dslice. Changes X.

@@ -4,12 +4,13 @@ Some people in the Atari 2600 scene would rather not play or support work made w
 
 ## Where the project is
 
-Build 0.2, made on 2026-12-23: the date, the wheel, the Sun landing on its sign, and the whole chart with the Moon and eight planets.
+Build 0.3, made on 2026-12-23: the date, the wheel, the Sun landing on its sign, the whole chart with the Moon and eight planets, and a page to read about each.
 
 ## What generative AI models did
 
 - **Design.** Wrote the brief, the journal and the README. Proposed the wheel, the Sun running round it, both signs taking turns on a cusp day, and the planets coming out one at a time.
 - **Code.** Wrote the program in assembly, and the Python that makes its pictures and its lists of days. Worked out the sums that place the Moon and planets. The date entry, the display and the copying routines come from our *NUMERON*, *Many Worlds* and the studio's lab kit, which were also written with generative AI models.
+- **Text.** Wrote the words of the pages in both voices, from the common meanings of the signs and planets.
 - **Art and sound.** Drew the wheel, the signs and the lettering as shapes in a script, and chose the colours and sounds.
 - **Tests.** Wrote the checks described below.
 
@@ -17,7 +18,7 @@ More than one model may be used as the work goes on.
 
 ## What I did
 
-I brought the idea of numerology and astrology cartridges, from our apps NUMERON and ASTRON. I agreed to the order of work and the name. I asked for a simplified chart, perhaps as part of the final report.
+I brought the idea of numerology and astrology cartridges, from our apps NUMERON and ASTRON. I agreed to the order of work and the name. I asked for a simplified chart, perhaps as part of the final report. I agreed to the pages and their two voices.
 
 I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine.
 
@@ -29,7 +30,7 @@ Astrology itself, which is an old tradition with many authors, and its signs. Th
 
 - I will play it in Stella, in the browser, and from a Harmony cartridge on a real Atari 2600, early in the build and again when it is finished. I also have an UnoCart and a Wi-Fi cartridge and plan to test on those.
 - I check the work by playing it. I do not review the code line by line; the automated checks below do that job.
-- `make test` runs the cartridge in a model of the console's processor. It asks the cartridge for the Sun's sign on every day from 1900 to 2099 and compares the answers with a Python copy of the rules. It enters 20 dates with the joystick, all twelve signs and several cusp days among them, and compares the wheel dot for dot with the Sun at each of its 72 places, and the whole chart as each body comes out and is chosen. It runs the sums for the Moon and planets on over 500 days. It also checks every way back to the date, that pressing buttons at random breaks nothing, and that every frame is 262 lines.
+- `make test` runs the cartridge in a model of the console's processor. It asks the cartridge for the Sun's sign on every day from 1900 to 2099 and compares the answers with a Python copy of the rules. It enters 20 dates with the joystick, all twelve signs and several cusp days among them, and compares the wheel dot for dot with the Sun at each of its 72 places, and the whole chart as each body comes out and is chosen. It runs the sums for the Moon and planets on over 500 days. It reads all 240 pages off the screen and compares them with the text they were made from. It also checks every way back to the date, that pressing buttons at random breaks nothing, and that every frame is 262 lines.
 - `make test-app` compares the Python copy of the sums with the app, for the Moon and eight planets on all 73,049 days. Every sign agrees, and every place is within one step of five degrees. The cartridge's own sums were compared with that copy once on about 6,000 days, and all agreed.
 - The Sun's days were compared once with a separate textbook formula. Of 2,400 changes of sign, nine came out a day apart, and each of those was within ten minutes of midnight.
 

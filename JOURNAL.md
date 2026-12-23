@@ -29,4 +29,15 @@ What was asked, what came back, what was turned down and why, in the order it ha
 - In a crowd some symbols have to move. Letting them touch kept them nearer their places but made them hard to read, so they keep a gap from side to side. The one chosen has a mark at the ring where it really was.
 - Found on the way: the first chart had its symbols in the wrong places, because the shifted dots were written over the place they were to go. A piece of the sums ran longer than it had asked for, and made a frame one line too long. The tests found both.
 
-**Waiting for Michael.** Is the pace right as the planets come out, and do the ten notes sound well together? And the readings: a page for each body, opened from the chart?
+**Michael on the readings.** Asked whether to write them in two voices, warm and dry, as in NUMERON: "Yes."
+
+**Build 0.3, 2026-12-23.** A page for each body, opened from the chart.
+
+- Ten bodies, twelve signs and two voices make 240 pages. With words of its own for each, they would have left no room for a title screen in the 8K that was free. The five slow planets now share their words about a sign, because everyone of an age shares the planet's place too. Only the opening is their own.
+- The packing is tighter than NUMERON's: a code can stand for a pair of codes that are pairs themselves. While a line is unpacked, the codes still waiting sit at the far end of the same 24 bytes. The two can never meet, because each code waiting has at least a letter in it.
+- Every piece ends in a full stop, so the full stop is also the mark for the end.
+- Coming back from a page redraws the wheel and all ten symbols in about a quarter of a second. The places of the ten are kept in a second bank of the cartridge's RAM.
+- Fire on the chart used to ask for another date. Now it opens a page, and holding it for a second asks for another date.
+- The tests found three faults: a step number written as "one more" after a step had been put in between, a symbol drawn without asking whether there was time, and the first page opening with nobody chosen.
+
+**Waiting for Michael.** Are the two voices right, and is the pace right as the planets come out? Then the title screen: a slice of 2K is left for it. Comparing two people would need a larger cartridge, or some words given up.
