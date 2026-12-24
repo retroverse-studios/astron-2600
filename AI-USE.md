@@ -4,7 +4,7 @@ Some people in the Atari 2600 scene would rather not play or support work made w
 
 ## Where the project is
 
-Build 0.6, made on 2026-12-24: the title screen, the date, the wheel, the Sun landing on its sign, the whole chart with the Moon and eight planets, a page to read about each, two people compared, and a QR code that opens the report on a phone.
+Build 0.6.1, made on 2026-12-24: the title screen, the date, the wheel, the Sun landing on its sign, the whole chart with the Moon and eight planets, a page to read about each, two people compared, and a QR code that opens the report on a phone.
 
 ## What generative AI models did
 

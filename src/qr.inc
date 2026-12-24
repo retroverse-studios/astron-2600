@@ -103,7 +103,7 @@ QrWork  tax
         sec
         sbc qmargin
         bcc .end
-        cmp .need,y
+        cmp QrNeed,y
         bcc .end
         jsr .do
         jmp .units
@@ -115,7 +115,7 @@ QrWork  tax
         lda #1
         sta TIM64T
 .out    rts
-.need   .byte 31, 31, 26, 14, 36
+QrNeed  .byte 34, 34, 14, 14, 24           ; turns of the timer, for each qstep
 .do     lda .hi,y
         pha
         lda .lo,y
@@ -331,6 +331,7 @@ QrBits  ldx qi
 .even   lda #0
         sta qk
         sta qi
+        sta qn
         inc qstep
         ldx #QR_EC-1
 .c      sta qec,x
@@ -340,13 +341,19 @@ QrBits  ldx qi
 .bits   .byte 4, 7, 10
 .fill   .byte $EC, $11, $EC, $11
 
-; One byte: qk of the message, or of the correction.
+; Half of the work on one byte, qk of the message or of the correction: qn is 1
+; when the correction has it, and its squares are still to turn.
         SUBROUTINE
-QrByte  ldx qk
+QrByte  dec qn
+        beq .turn
+        lda #1
+        sta qn
+        ldx qk
         cpx #QR_BLOCK
         bcc .data
         lda qec-QR_BLOCK,x
-        jmp .draw
+        sta qb
+        rts
 .data   lda QrData,x
         cpx #QR_VAR
         bcc .got
@@ -377,7 +384,9 @@ QrByte  ldx qk
         bne .r
 .top    sta qec,x
         pla
-.draw   sta qb
+        sta qb
+        rts
+.turn
         lda #SL_QRPATH
         sta dslice
         lda qk                  ; eight places a byte

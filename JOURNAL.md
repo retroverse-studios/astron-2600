@@ -86,3 +86,5 @@ What was asked, what came back, what was turned down and why, in the order it ha
 - The tests found a real fault: leaving before the code was finished could start the drawing on another room's variables, and crash.
 - The menu for two people had four lines already, so ANOTHER DATE went from it. It is still in the menu for one person, and on RESET.
 - The dates are after the # in the link, so the web site is never sent a birthday.
+
+**Build 0.6.1, the same day.** Giving NUMERON the same code turned up a slip in this one. Two pieces of the work asked for a little less time than they can take, so now and then a frame could have been a line too long. The longer piece is cut in two, and the tests now time every piece.

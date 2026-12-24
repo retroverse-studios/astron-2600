@@ -453,6 +453,21 @@ def is_code(g, dates, expect, back=True):
         expect("the menu after the code", g.z("room") == 4 and same(g.middle(), "WHAT NEXT".center(12)))
 
 
+def timed(g, names):
+    """The longest each of these routines takes, in cycles, from now on."""
+    m, step, at, took, now = g.m, g.m.step, {g.sym[n] & 0xFFFF: n for n in names}, dict.fromkeys(names, 0), []
+
+    def timing():
+        if not now and m.pc in at and g.z("room") == 7:
+            now.extend((at[m.pc], m.clk, m.sp))
+        step()
+        if now and m.sp > now[2]:
+            took[now[0]] = max(took[now[0]], m.clk - now[1])
+            now.clear()
+    m.step = timing
+    return took
+
+
 def codes(seed):
     """Any dates at all, put in the cartridge's hands, and every way out of the code."""
     g, wrong, rnd = Quick(ROM, SYM), [], random.Random(seed)
@@ -467,6 +482,7 @@ def codes(seed):
     g.begin()
     to_chart(g, (1987, 7, 14))
     hold(g)
+    took = timed(g, ("QrCopy", "QrDigits", "QrBits", "QrByte"))
     keep, some = g.m.e3ram[g.sym["RAM_KEEP"]], [(1900, 1, 1), (2099, 12, 31), (1999, 12, 31), (2000, 1, 1)] if not seed else []
     while len(some) < 40:
         y, m = rnd.randrange(1900, 2100), rnd.randrange(1, 13)
@@ -505,6 +521,8 @@ def codes(seed):
         g.frames(12)
         expect(f"{how} goes to the date", g.z("room") == 0 and keep[g.sym["K_FRIEND"]] == 0)
     out = [(not wrong, f"the code for a phone, {len(some)} times, and out by {how} {wrong[:3]}")]
+    needs = [g.rom[g.sym["SL_QR"] * 2048 + (g.sym["QrNeed"] & 0x7FF) + i] for i in range(1, 5)]
+    out += [(took[k] <= (n - 1) * 64, f"{k} takes {took[k]} cycles at most, and asks for {n * 64}") for k, n in zip(took, needs)]
     rest = []
     g.finish(rest)
     return out + [r for r in rest if not r[0]]

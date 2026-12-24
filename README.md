@@ -4,7 +4,7 @@ An astrology toy for the **Atari 2600**. Enter a birth date, and the Sun runs ro
 
 The positions are real. The meaning belongs to the tradition, and nothing here predicts anything.
 
-**Status, 2026-12-24:** build 0.6. It has the title screen, the date, the wheel, the Sun, the whole chart and its pages, two people compared, and a QR code that takes the report to a phone.
+**Status, 2026-12-24:** build 0.6.1. It has the title screen, the date, the wheel, the Sun, the whole chart and its pages, two people compared, and a QR code that takes the report to a phone.
 
 ![The title: a stargazer at a telescope, and the signs going over](art/title.png)
 
