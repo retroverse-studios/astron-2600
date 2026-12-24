@@ -92,3 +92,7 @@ What was asked, what came back, what was turned down and why, in the order it ha
 ## 2026-12-24: a song
 
 *Two on One Wheel*, dreamy seventies soul, is on the page, with a **Listen to the song** button near the top. Generative AI models wrote the words from this project's own documents and made the music and singing, and Michael picked it by ear from three takes. It belongs to [Third Voice](https://third-voice.retroverse.studio/). It is not on the cartridge.
+
+## 2026-12-25: links between the two
+
+Michael tried the QR code and it worked. He asked for a quiet link from the report page to the ASTRON app, which does much more, and one from the app's page back to this cartridge. Both are at the bottom of their pages.

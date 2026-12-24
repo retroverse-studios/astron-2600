@@ -29,7 +29,7 @@ input:focus-visible, .btn:focus-visible, a:focus-visible { outline:3px solid var
 #dates label { font-weight:600; flex:0 1 15rem; }
 @media (max-width:800px) { .r-head, #parts { grid-template-columns:minmax(0,1fr); } .r-head { gap:1.2rem; } }
 @media print {
-  .notice, .keep, .voices, #shelf, #make { display:none; }
+  .notice, .keep, .voices, #shelf, #make, #app { display:none; }
   #report { color:var(--ink); }
   .r-head { grid-template-columns:75mm minmax(0,1fr); }
   #wheel { border:0; background:none; filter:brightness(.55); print-color-adjust:exact; -webkit-print-color-adjust:exact; }
