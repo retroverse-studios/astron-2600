@@ -26,6 +26,10 @@ I brought the idea of numerology and astrology cartridges, from our apps NUMERON
 
 I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine.
 
+## The song
+
+*Two on One Wheel*, the song on the game's page, is not in the cartridge. Generative AI models wrote its words, from the cartridge's manual and README, and made its music and singing. Michael Borck picked it by ear from three takes. [How the song was made](https://third-voice.retroverse.studio/making-of.html) is told in the Third Voice project, which keeps a song for each game.
+
 ## What AI did not make
 
 Astrology itself, which is an old tradition with many authors, and its signs. The [Swiss Ephemeris](https://www.astro.com/swisseph/), which our app uses and which the days each body changed sign come from. The sums for their places are fitted to it too. The picture's method comes from the 2600's programmers over many years: the kit's documents say where. The [Stella](https://stella-emu.github.io/) emulator and the [dasm](https://dasm-assembler.github.io/) assembler, which the build uses.

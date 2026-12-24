@@ -88,3 +88,7 @@ What was asked, what came back, what was turned down and why, in the order it ha
 - The dates are after the # in the link, so the web site is never sent a birthday.
 
 **Build 0.6.1, the same day.** Giving NUMERON the same code turned up a slip in this one. Two pieces of the work asked for a little less time than they can take, so now and then a frame could have been a line too long. The longer piece is cut in two, and the tests now time every piece.
+
+## 2026-12-24: a song
+
+*Two on One Wheel*, dreamy seventies soul, is on the page, with a **Listen to the song** button near the top. Generative AI models wrote the words from this project's own documents and made the music and singing, and Michael picked it by ear from three takes. It belongs to [Third Voice](https://third-voice.retroverse.studio/). It is not on the cartridge.
