@@ -26,7 +26,7 @@ from labtest import Lab, report                 # noqa: E402
 from data import CHART_WORDS, HELP_WORDS, MED, MENU, MENU_HELP, MONTHS, columns, med               # noqa: E402
 from font import G, uncells                     # noqa: E402
 from model import DAYS, SIGNS, STOPS, sun       # noqa: E402
-import chart, pairs, readings, sky, title, wheel                        # noqa: E402, E401
+import chart, pairs, qr, readings, sky, title, wheel                        # noqa: E402, E401
 
 GLYPH = {tuple(rows): ch for ch, rows in G.items()}
 MEDIUM = {tuple(map(tuple, med(ch))): ch for ch in reversed(MED)}     # reversed: 0 and O are one shape, read as 0
@@ -437,6 +437,97 @@ def choose(g, which, action):
     g.frames(12)
 
 
+def is_code(g, dates, expect, back=True):
+    """The code for a phone, from the menu: every square of it. Then the menu again."""
+    n = qr.SIZES[qr.VERSION][0]
+    for _ in range(60):
+        if g.z("room") == 7 and not g.z("clearing") and g.z("qready") and g.z("qstep") == g.sym["QS_DONE"]:
+            break
+        g.frame()
+    want = bytes(qr.picture(qr.VERSION, qr.astron("".join(f"{y}{m:02d}{d:02d}" for y, m, d in dates))))
+    expect(f"the code for {dates}", bytes(g.m.e3ram[g.sym["RAM_QR"]][:6 * n]) == want)
+    g.frames(3)
+    if back:
+        g.press(fire=True)
+        g.frames(12)
+        expect("the menu after the code", g.z("room") == 4 and same(g.middle(), "WHAT NEXT".center(12)))
+
+
+def codes(seed):
+    """Any dates at all, put in the cartridge's hands, and every way out of the code."""
+    g, wrong, rnd = Quick(ROM, SYM), [], random.Random(seed)
+
+    def expect(what, ok):
+        if not ok:
+            wrong.append(what)
+
+    def poke(name, *vals):
+        for i, v in enumerate(vals):
+            g.m.ram[(g.sym[name] & 0x7F) + i] = v
+    g.begin()
+    to_chart(g, (1987, 7, 14))
+    hold(g)
+    keep, some = g.m.e3ram[g.sym["RAM_KEEP"]], [(1900, 1, 1), (2099, 12, 31), (1999, 12, 31), (2000, 1, 1)] if not seed else []
+    while len(some) < 40:
+        y, m = rnd.randrange(1900, 2100), rnd.randrange(1, 13)
+        some.append((y, m, rnd.randrange(1, calendar.monthrange(y, m)[1] + 1)))
+    for i, (y, m, d) in enumerate(some):
+        g.n = 100
+        two = i % 2 and some[i - 1]
+        keep[g.sym["K_FRIEND"]] = 2 if two else 0
+        poke("mon", m)
+        poke("yr", y - 1900)
+        poke("eday", d)
+        if two:
+            keep[g.sym["K_DATE"]:g.sym["K_DATE"] + 4] = bytes((two[2], two[1], two[0] - 1900, two[2]))
+        poke("nextroom", 4)                     # the menu afresh, with its list
+        g.frames(16)
+        kept = [g.z("day", k) for k in range(g.sym["ROOM1_END"] - g.sym["day"])]
+        choose(g, 2 if two else 0, 5)
+        if i % 5 == 4:                          # out again before it is finished
+            g.frame(fire=True)
+            g.frames(14)
+            expect("the menu, in a hurry", g.z("room") == 4)
+            choose(g, 2 if two else 0, 5)
+        is_code(g, ([two] if two else []) + [(y, m, d)], expect)
+        same_ = [k for k, v in enumerate(kept) if g.z("day", k) != v and g.sym["day"] + k not in
+                 [g.sym[s] + j for s, n in (("sfx", 2), ("sfxt", 2), ("msel", 1), ("mstep", 1), ("mlist", 1)) for j in range(n)]]
+        expect(f"the variables as they were {same_}", not same_)
+    how = ("select", "reset", "idle")[seed % 3]
+    choose(g, g.z("mlist"), 5)
+    is_code(g, ([two] if two else []) + [(y, m, d)], expect, back=False)
+    if how == "idle":
+        poke("idle", g.sym["IDLE_TURNS"] - 1)
+        g.frames(270)
+        expect("the title, when left alone", g.z("room") == 3)
+    else:
+        g.press(**{how: True})
+        g.frames(12)
+        expect(f"{how} goes to the date", g.z("room") == 0 and keep[g.sym["K_FRIEND"]] == 0)
+    out = [(not wrong, f"the code for a phone, {len(some)} times, and out by {how} {wrong[:3]}")]
+    rest = []
+    g.finish(rest)
+    return out + [r for r in rest if not r[0]]
+
+
+def standard():
+    """tools/qr.py against another maker of QR codes, if this computer has it."""
+    try:
+        import qrcode
+        from qrcode.util import MODE_8BIT_BYTE, MODE_ALPHA_NUM, MODE_NUMBER, QRData
+    except ImportError:
+        return [(True, "the codes were not compared with the qrcode library's: it is not here")]
+    ok, rnd = True, random.Random(1)
+    for i in range(60):
+        dates = "".join(f"{rnd.randrange(1900, 2100)}{rnd.randrange(1, 13):02d}{rnd.randrange(1, 29):02d}" for _ in range(1 + i % 2))
+        q = qrcode.QRCode(qr.VERSION, qrcode.constants.ERROR_CORRECT_M, border=0, mask_pattern=qr.MASK)
+        for text, mode in ((qr.SITE, MODE_ALPHA_NUM), ("#", MODE_8BIT_BYTE), (dates, MODE_NUMBER)):
+            q.add_data(QRData(text.encode(), mode))
+        q.make(fit=False)
+        ok &= [[bool(v) for v in r] for r in q.get_matrix()] == qr.astron(dates)
+    return [(ok, "60 codes from tools/qr.py are the qrcode library's, square for square")]
+
+
 def played(date):
     """One date with the joystick, from the start to the answer and back."""
     y, m, d = date
@@ -485,6 +576,8 @@ def played(date):
     if how == 0:
         hold(g)
         expect(f"the menu {menu(g)}", menu(g) == [w for w, _ in MENU[0]] + [MENU_HELP])
+        choose(g, 0, 5)
+        is_code(g, [date], expect)
         if m % 2:                                  # back to the chart as it was, and here again
             choose(g, 0, 2)
             while g.z("cstep") != g.sym["CS_DONE"] or g.z("cl"):
@@ -645,6 +738,8 @@ def friends(one, two, how):
     g.n = 100
     hold(g)
     expect(f"the menu {menu(g)}", menu(g) == [w for w, _ in MENU[2]] + [MENU_HELP])
+    choose(g, 2, 5)
+    is_code(g, [one, two], expect)
     choose(g, 2, 4)                             # back to the two, and to the menu from a page
     still(g)
     is_view(g, at, mine, their, 0, expect)
@@ -679,7 +774,12 @@ def friends(one, two, how):
         expect("and it is still their date", (g.z("eday"), g.z("mon"), g.z("yr")) == (one[2], one[1], one[0] - 1900))
     if how == 2:
         hold(g)
-        choose(g, 2, 1)
+        choose(g, 2, 3)
+        while g.z("cstep") != g.sym["CS_DONE"]:
+            g.frame()
+        g.frames(60)
+        hold(g)
+        choose(g, 0, 1)
     else:
         g.press(**{"reset" if how else "select": True})
         g.frames(12)
@@ -971,7 +1071,7 @@ CASES = [(1987, 7, 14), (1900, 1, 1), (2099, 12, 31), (1980, 2, 29), (2000, 8, 2
 CASES += [(1950 + 9 * i, i + 1, DAYS[1950 + 9 * i][i] + k) for i, k in zip(range(12), (0, 1, -1, 5, 0, 7, -8, 0, 7, -2, 3, 0))]
 CASES += [(1961 + i, (i + 3) % 12 + 1, 8) for i in set(range(12)) - {sun(*c)[0] for c in CASES}]        # every sign is played
 
-PARTS = ("lookup", "dates", "pages", "title", "pairs", "odds", "sums")
+PARTS = ("lookup", "dates", "pages", "title", "pairs", "phone", "odds", "sums")
 TWOS = [((1962, 2, 4), (1987, 7, 14)), ((1900, 1, 1), (2099, 12, 31)), ((1987, 7, 14), (1987, 7, 18)), ((1980, 2, 29), (2000, 8, 23))]
 
 
@@ -988,6 +1088,8 @@ def main(parts):
             jobs["title"] = [pool.submit(opening)] + [pool.submit(onward, how) for how in ("fire", "reset", "select")]
         if "pairs" in parts:
             jobs["pairs"] = [pool.submit(friends, *t, i) for i, t in enumerate(TWOS)]
+        if "phone" in parts:
+            jobs["phone"] = [pool.submit(standard)] + [pool.submit(codes, s) for s in range(3)]
         anyone = [pool.submit(any_two, s) for s in range(7)] if "pairs" in parts else []
         if "pages" in parts:
             jobs["pages"] = [pool.submit(pages, v) for v in range(2)]

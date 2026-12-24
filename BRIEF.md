@@ -30,6 +30,16 @@ Built 2026-12-23. Fire held on the chart or a page asks what next, and one answe
 - The slow five are left out, since friends of an age share them.
 - The words are for friends as well as couples.
 
+## The code for a phone
+
+Built 2026-12-24. Michael asked whether a report could be got out of the cartridge, and agreed to a QR code that opens the cartridge's own site.
+
+- The code holds the site's address, a #, and one date or two, as digits. It is version 3 of the standard, 29 squares across, at correction level M, with one mask always.
+- The console starts from the code of an empty message, and turns over a square for each 1 in the real one. The correction bytes are worked out with tables of logs. It takes about half a second.
+- The squares are playfield, solid and dark on a light screen: the wheel's picture has dark lines through it, which a camera would not like. The room has a display routine of its own, run from the cartridge's RAM.
+- The page does the cartridge's sums again, in the browser, from the same tables and words. A report is kept as its dates and a name, in the browser's storage. An archive is a file of them, with the words written out.
+- *To be tried with a phone:* a television, and a console.
+
 ## The title
 
 Built 2026-12-23. A stargazer looks through a telescope at dusk while the twelve signs go over, rising on the left and setting on the right. It pairs with NUMERON's fortune teller. Fire sends a rainbow up the sky, and then the date is asked for. Two minutes with nothing touched brings the title back, and the next person starts afresh.
@@ -52,7 +62,7 @@ Built 2026-12-23. Michael agreed to two voices, warm and dry, as in NUMERON.
 - **The Sun.** The day of each month on which it changed sign, 1900 to 2099, comes from the app's engine (the Swiss Ephemeris) through `tools/sun_days.mjs`. It packs to 600 bytes. Days are in Universal Time, so a birthday the day before or after a cusp may belong to it, in some time zones. The cartridge does not say that yet.
 - **The rest: signs.** Lists of the days each changed sign, 1900 to 2099, from the same engine: 13K in all, 4K of it the Moon's 32,084 changes at a bit each. The signs are exact to the day.
 - **The rest: places.** Worked out on the console, from a small orbit for each planet and three waves for the Moon, fitted to the engine's places. The worst is under 3 degrees out, Mars. The chart's steps are 5 degrees, and every body is within one step on every day.
-- **The size.** It was 32K up to build 0.4, and is 64K now. The readings left one slice of 2K empty, and the title fills it. Two people compared needed more, and Michael agreed on 2026-12-23 to a larger one. 10 slices of 2K are empty. Forum posts put a Harmony's limit at 32K of ROM, and an UnoCart's at 64K. *To be tried on both.* `downloads/astron-0.4-32k.bin` is the last at 32K, to compare.
+- **The size.** It was 32K up to build 0.4, and is 64K now. The readings left one slice of 2K empty, and the title fills it. Two people compared needed more, and Michael agreed on 2026-12-23 to a larger one. 8 slices of 2K are empty. Forum posts put a Harmony's limit at 32K of ROM, and an UnoCart's at 64K. *To be tried on both.* `downloads/astron-0.4-32k.bin` is the last at 32K, to compare.
 - **The licence.** The app is under the AGPL. This repository holds none of its code: the script asks the app for days, and the days are kept here. Checked on 2026-12-23, before publishing: no code of the app's or of the Swiss Ephemeris is here, only dates, signs and fitted numbers. Two scripts in `tools/` call the app if it is beside this folder, and the cartridge does not need them.
 
 ## Controls
@@ -68,3 +78,4 @@ As in NUMERON: the joystick and fire do everything, fire goes on, fire held for 
 5. The title screen. Built 2026-12-23, build 0.4.
 6. The web page. Built 2026-12-23.
 7. The manual, the box and the labels. Made 2026-12-24.
+8. The code for a phone, and the report page. Built 2026-12-24, build 0.6.

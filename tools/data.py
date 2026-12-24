@@ -13,7 +13,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from font import cells  # noqa: E402
 from model import FIRST, SIGNS, STOPS, packed  # noqa: E402
-import chart, pairs, readings, sky, title, wheel  # noqa: E402, E401
+import chart, pairs, qr, readings, sky, title, wheel  # noqa: E402, E401
 
 # The middle line's letters: 7 dots by 5, each row drawn twice.
 MED = {
@@ -53,9 +53,9 @@ HELP_WORDS = ["UP, DOWN: SAY IT PLAIN", "LEFT, RIGHT: NEXT PLANET", "FIRE: BACK 
 
 
 # What to do next: a list for one person, one while a friend's date is asked for, one for two. What each line does: MeAct in src/menu.inc.
-MENU = [[("YOU AND A FRIEND", 0), ("ANOTHER DATE", 1), ("BACK TO YOUR SKY", 2)],
+MENU = [[("YOU AND A FRIEND", 0), ("ANOTHER DATE", 1), ("BACK TO YOUR SKY", 2), ("SEND TO MY PHONE", 5)],
         [("YOUR FRIEND'S BIRTHDAY", 0), ("YOUR WHOLE SKY", 3), ("ANOTHER DATE", 1)],
-        [("ANOTHER FRIEND", 0), ("YOUR WHOLE SKY", 3), ("ANOTHER DATE", 1), ("BACK TO YOU TWO", 4)]]
+        [("ANOTHER FRIEND", 0), ("YOUR WHOLE SKY", 3), ("BACK TO YOU TWO", 4), ("SEND TO MY PHONE", 5)]]
 MENU_HELP = "UP, DOWN   FIRE: CHOOSE"
 
 
@@ -266,6 +266,7 @@ def pairs_(out):
 def main(out):
     texts(out)
     pairs_(out)
+    qr.tables(out)
     title_pic(out)
     with open(os.path.join(out, "pics.inc"), "w") as f:
         f.write("; made by tools/data.py from tools/wheel.py and tools/sun_days.txt. Do not edit.\nWheel\n")

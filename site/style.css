@@ -58,6 +58,8 @@ table.controls td:first-child { white-space:nowrap; font-weight:700; }
 .three figure { margin:0; }
 .three img { width:100%; border:1px solid var(--line); }
 .three b { display:block; font:700 1.35rem/1.2 var(--disp); color:var(--gold); margin:.6rem 0 .2rem; }
+.phone { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:1.8rem; align-items:center; }
+.phone img { width:100%; border:1px solid var(--line); }
 .print { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.4rem; align-items:start; }
 .print img { border:1px solid var(--line); margin-bottom:.6rem; }
 footer { margin-top:4rem; border-top:1px solid var(--line); padding:1.6rem 0 2.6rem; color:var(--soft); font-size:1rem; }
@@ -92,7 +94,7 @@ footer { margin-top:4rem; border-top:1px solid var(--line); padding:1.6rem 0 2.6
   .bar { position:static; }
   nav { gap:0 1rem; font-size:1rem; }
   section { scroll-margin-top:0; }
-  .player, .three, .print { grid-template-columns:minmax(0,1fr); }
+  .player, .three, .print, .phone { grid-template-columns:minmax(0,1fr); }
 }
 
 /* pages made from the repo's documents (pages.mjs in landing-kit) */

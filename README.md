@@ -4,7 +4,7 @@ An astrology toy for the **Atari 2600**. Enter a birth date, and the Sun runs ro
 
 The positions are real. The meaning belongs to the tradition, and nothing here predicts anything.
 
-**Status, 2026-12-23:** build 0.5. It has the title screen, the date, the wheel, the Sun, the whole chart and its pages, and two people compared.
+**Status, 2026-12-24:** build 0.6. It has the title screen, the date, the wheel, the Sun, the whole chart and its pages, two people compared, and a QR code that takes the report to a phone.
 
 ![The title: a stargazer at a telescope, and the signs going over](art/title.png)
 
@@ -26,7 +26,8 @@ It plays in your browser at [astron-2600.retroverse.studio](https://astron-2600.
 - **The answer.** Fire goes on to the whole chart. If the Sun changed sign that day, both signs take turns.
 - **The chart.** Fire hurries the planets out. Then the stick goes round them: the one chosen blinks, and a small mark at the ring shows where it really was, since in a crowd some symbols are moved to make room. Fire opens the page about it.
 - **A page.** Up and down change the voice, warm or dry. If the body changed sign that day, they go on to the second sign too. Left and right go to the next body. Fire goes back to the chart.
-- **What next.** Hold fire for a second on the chart or a page: a friend, another date, or back.
+- **What next.** Hold fire for a second on the chart or a page: a friend, another date, back, or send it to a phone.
+- **Send to my phone.** The console draws a QR code. It opens [the report page](https://astron-2600.retroverse.studio/report.html), which works out the same report from the date in the link. Reports can be named, saved, printed, deleted and archived there, and are kept only in that browser.
 - **You and a friend.** Enter their date. Then the Sun, Moon, Mercury, Venus and Mars of you both come up in pairs, with a line between them, and last all five lines at once. The stick goes round them, and fire opens the page about one. Hold fire for what next.
 - RESET and SELECT go back to a new date.
 
@@ -34,7 +35,7 @@ It plays in your browser at [astron-2600.retroverse.studio](https://astron-2600.
 
 ## Build
 
-Needs dasm and Python 3.11 or later. `make` builds it and `make test` checks it. `make test-app` compares every body on every day with the ASTRON app (Node, and the app's repository, built, beside this one).
+Needs dasm and Python 3.11 or later. `make` builds it, and `make test` checks it and the report page (Node as well). `make test-app` compares every body on every day with the ASTRON app (Node, and the app's repository, built, beside this one).
 
 ## Read
 
@@ -43,6 +44,8 @@ Needs dasm and Python 3.11 or later. `make` builds it and `make test` checks it.
 | [`BRIEF.md`](BRIEF.md) | What it is, what is proposed, and the order of work |
 | [`src/title.inc`](src/title.inc), [`src/game.inc`](src/game.inc), [`src/chart.inc`](src/chart.inc), [`src/reader.inc`](src/reader.inc), [`src/ephem.inc`](src/ephem.inc) | The program: the title, the date and the Sun, the whole chart, its pages, and the sums for the Moon and planets |
 | [`src/menu.inc`](src/menu.inc), [`src/pairs.inc`](src/pairs.inc), [`src/pairpage.inc`](src/pairpage.inc) | What next, two people on one wheel, and their pages |
+| [`src/qr.inc`](src/qr.inc), [`tools/qr.py`](tools/qr.py) | The QR code on the console, and the same in Python, with how it is made |
+| [`site/report/`](site/report/) | The report page: the cartridge's sums in the browser, and the shelf of saved reports |
 | [`tools/pairs.py`](tools/pairs.py) | The words for two people, and the same wheel in Python |
 | [`tools/readings.py`](tools/readings.py) | The words of the pages, and how they are packed |
 | [`tools/title.py`](tools/title.py) | The title's picture, and the way the signs go over it |

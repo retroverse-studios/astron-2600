@@ -5,7 +5,8 @@
 ; slice 0; the whole chart is room 1, in slice 10, and the sums it asks for are
 ; in slice 3. A page about a body is room 2, in slice 11, with its words after it.
 ; The title is room 3, in slice 14. What to do next is room 4, two people
-; compared room 5 and a page about a pair room 6, in slices 15 to 20. Slices 1 and 2 are pictures, tables and words, and 4 to 9 the
+; compared room 5 and a page about a pair room 6, in slices 15 to 20. The QR code is
+; room 7, in slices 21 and 22. Slices 1 and 2 are pictures, tables and words, and 4 to 9 the
 ; days each body changed sign, all made by tools/data.py.
 
         processor 6502
@@ -26,6 +27,8 @@ SL_PAIRS        = 16            ; room 5: two people on the wheel
 SL_PAGE         = 17            ; room 6: a page about a pair
 SL_PWORDS       = 18            ; and 19: its words
 SL_MORE         = 20            ; more lists, and more of the readings
+SL_QR           = 21            ; room 7: the QR code,
+SL_QRPATH       = 22            ; and where its bits go
 RAM_KEEP        = 1             ; the RAM bank that keeps the ten places, and a little more
 
 KIT_SCANLINES   = 1             ; a picture that does not flicker
@@ -144,6 +147,13 @@ ZPEND
         include "listsx.inc"
         include "textx.inc"
         ECHO "slice 20, more lists and readings:", [$F800 - *]d, "bytes free"
+
+        include "qr.inc"
+        ECHO "slice 21, the QR code:", [$F800 - *]d, "bytes free"
+        org SL_QRPATH * $800
+        rorg $F000
+        include "qr_path.inc"
+        ECHO "slice 22, its squares:", [$F800 - *]d, "bytes free"
 
         SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

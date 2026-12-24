@@ -14,7 +14,7 @@ all: $(ROM)
 $(GEN)/font.inc: tools/font.py $(KIT)/tools/make_font.py
 	@mkdir -p $(GEN)
 	$(PY) tools/font.py $@
-$(GEN)/pics.inc: tools/data.py tools/font.py tools/model.py tools/wheel.py tools/chart.py tools/title.py tools/pairs.py tools/readings.py tools/sky.py tools/sun_days.txt tools/sky_signs.txt tools/elements.json
+$(GEN)/pics.inc: tools/data.py tools/font.py tools/model.py tools/wheel.py tools/chart.py tools/title.py tools/pairs.py tools/qr.py tools/readings.py tools/sky.py tools/sun_days.txt tools/sky_signs.txt tools/elements.json
 	@mkdir -p $(GEN)
 	$(PY) tools/data.py $(GEN)
 
@@ -25,6 +25,14 @@ $(ROM): $(SRC) $(GEN)/font.inc $(GEN)/pics.inc
 test: $(ROM)
 	$(PY) $(KIT)/tools/vendor.py --check .
 	$(PY) tests/test_game.py
+	$(MAKE) test-report
+
+# The web page's report, in site/report/, against the same Python. Needs Node.
+test-report:
+	@mkdir -p build
+	$(PY) tools/web_data.py build/data.js
+	cmp build/data.js site/report/data.js
+	node tests/test_report.mjs
 
 # The days the Sun changed sign, and every other body's sign and place on every
 # day, against the ASTRON app's own engine. tools/fit_sky.py makes their lists.
@@ -41,9 +49,11 @@ test-app:
 # art/README.md says how they were made.
 site: $(ROM)
 	cp $(ROM) site/$(NAME).bin
+	cp $(ROM) downloads/$(NAME).bin
+	$(PY) tools/web_data.py site/report/data.js
 	$(PY) tools/compose_print.py site/print
 	node ../landing-kit/pages.mjs
 	node ../landing-kit/pages.mjs check
 
-.PHONY: all test test-app site
+.PHONY: all test test-app test-report site
 .DELETE_ON_ERROR:

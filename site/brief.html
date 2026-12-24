@@ -21,6 +21,7 @@
   <nav>
     <a href="./#play">Play</a>
     <a href="./#sky">The sky</a>
+    <a href="report.html">Reports</a>
     <a href="manual.html">Manual</a>
     <a href="./#print">Box</a>
     <a href="ai-use.html">How made</a>
@@ -59,6 +60,15 @@
 <li>The slow five are left out, since friends of an age share them.</li>
 <li>The words are for friends as well as couples.</li>
 </ul>
+<h2 id="the-code-for-a-phone">The code for a phone</h2>
+<p>Built 2026-12-24. Michael asked whether a report could be got out of the cartridge, and agreed to a QR code that opens the cartridge's own site.</p>
+<ul>
+<li>The code holds the site's address, a #, and one date or two, as digits. It is version 3 of the standard, 29 squares across, at correction level M, with one mask always.</li>
+<li>The console starts from the code of an empty message, and turns over a square for each 1 in the real one. The correction bytes are worked out with tables of logs. It takes about half a second.</li>
+<li>The squares are playfield, solid and dark on a light screen: the wheel's picture has dark lines through it, which a camera would not like. The room has a display routine of its own, run from the cartridge's RAM.</li>
+<li>The page does the cartridge's sums again, in the browser, from the same tables and words. A report is kept as its dates and a name, in the browser's storage. An archive is a file of them, with the words written out.</li>
+<li><em>To be tried with a phone:</em> a television, and a console.</li>
+</ul>
 <h2 id="the-title">The title</h2>
 <p>Built 2026-12-23. A stargazer looks through a telescope at dusk while the twelve signs go over, rising on the left and setting on the right. It pairs with NUMERON's fortune teller. Fire sends a rainbow up the sky, and then the date is asked for. Two minutes with nothing touched brings the title back, and the next person starts afresh.</p>
 <h2 id="what-needs-a-time-of-birth">What needs a time of birth</h2>
@@ -76,7 +86,7 @@
 <li><strong>The Sun.</strong> The day of each month on which it changed sign, 1900 to 2099, comes from the app's engine (the Swiss Ephemeris) through <code>tools/sun_days.mjs</code>. It packs to 600 bytes. Days are in Universal Time, so a birthday the day before or after a cusp may belong to it, in some time zones. The cartridge does not say that yet.</li>
 <li><strong>The rest: signs.</strong> Lists of the days each changed sign, 1900 to 2099, from the same engine: 13K in all, 4K of it the Moon's 32,084 changes at a bit each. The signs are exact to the day.</li>
 <li><strong>The rest: places.</strong> Worked out on the console, from a small orbit for each planet and three waves for the Moon, fitted to the engine's places. The worst is under 3 degrees out, Mars. The chart's steps are 5 degrees, and every body is within one step on every day.</li>
-<li><strong>The size.</strong> It was 32K up to build 0.4, and is 64K now. The readings left one slice of 2K empty, and the title fills it. Two people compared needed more, and Michael agreed on 2026-12-23 to a larger one. 10 slices of 2K are empty. Forum posts put a Harmony's limit at 32K of ROM, and an UnoCart's at 64K. <em>To be tried on both.</em> <code>downloads/astron-0.4-32k.bin</code> is the last at 32K, to compare.</li>
+<li><strong>The size.</strong> It was 32K up to build 0.4, and is 64K now. The readings left one slice of 2K empty, and the title fills it. Two people compared needed more, and Michael agreed on 2026-12-23 to a larger one. 8 slices of 2K are empty. Forum posts put a Harmony's limit at 32K of ROM, and an UnoCart's at 64K. <em>To be tried on both.</em> <code>downloads/astron-0.4-32k.bin</code> is the last at 32K, to compare.</li>
 <li><strong>The licence.</strong> The app is under the AGPL. This repository holds none of its code: the script asks the app for days, and the days are kept here. Checked on 2026-12-23, before publishing: no code of the app's or of the Swiss Ephemeris is here, only dates, signs and fitted numbers. Two scripts in <code>tools/</code> call the app if it is beside this folder, and the cartridge does not need them.</li>
 </ul>
 <h2 id="controls">Controls</h2>
@@ -90,6 +100,7 @@
 <li>The title screen. Built 2026-12-23, build 0.4.</li>
 <li>The web page. Built 2026-12-23.</li>
 <li>The manual, the box and the labels. Made 2026-12-24.</li>
+<li>The code for a phone, and the report page. Built 2026-12-24, build 0.6.</li>
 </ol>
 
   </article>

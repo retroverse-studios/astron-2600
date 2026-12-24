@@ -1,6 +1,6 @@
 # ASTRON: the manual
 
-An astrology toy for the Atari 2600, for one person or two. Enter a birth date, and the Sun, the Moon and eight planets take the places they had that day. This manual is for build 0.5.
+An astrology toy for the Atari 2600, for one person or two. Enter a birth date, and the Sun, the Moon and eight planets take the places they had that day. This manual is for build 0.6.
 
 The places are real astronomy. The meanings come from an old tradition, and nothing here predicts anything. Please do not choose a house, a doctor or a spouse with it.
 
@@ -57,7 +57,7 @@ If the Moon or a planet changed sign on your day, up and down go on to its secon
 ## What next?
 
 <div class="pair">
-<img src="site/img/menu.png" alt="WHAT NEXT: YOU AND A FRIEND, ANOTHER DATE, BACK TO YOUR SKY">
+<img src="site/img/menu.png" alt="WHAT NEXT: YOU AND A FRIEND, ANOTHER DATE, BACK TO YOUR SKY, SEND TO MY PHONE">
 <img src="site/img/friend.png" alt="The date screen again: YOUR FRIEND'S BIRTHDAY?">
 </div>
 
@@ -88,6 +88,20 @@ What a pair is called depends only on how far apart the two signs are, the short
 
 It is not a score, and the words are meant for friends as much as for couples.
 
+## Send it to your phone
+
+<div class="pair">
+<img src="site/img/code.png" alt="A QR code in dark blue blocks, filling the television screen">
+</div>
+
+Choose SEND TO MY PHONE from the list. The console works out a QR code, which takes about half a second, and draws it. Point a phone's camera at the screen and open the link. The whole report is there as a page: all ten readings, or, if you came from the two of you, all five pairs and what they add up to.
+
+On the page you can give the report a name and save it, print it, and change its voice. Saved reports are listed there, to open again or delete. Save an archive makes one file of them all, to keep or to load into another browser.
+
+The code holds nothing but the web address and the dates. The dates come after a # in the link, and a browser does not send that part to the web site. Saved reports stay in the browser on that phone.
+
+If the camera will not take it, stand back a little, and turn the brightness of the television down. Fire goes back to the list.
+
 ## Everything the controls do
 
 | Control | What it does |
@@ -98,7 +112,7 @@ It is not a score, and the words are meant for friends as much as for couples.
 | RESET or SELECT | Back to the date |
 | Nothing at all, for two minutes | The stargazer comes back for the next person |
 
-Nothing is saved. Turn the console off and it forgets you.
+The cartridge saves nothing. Turn the console off and it forgets you.
 
 ## The twelve signs
 

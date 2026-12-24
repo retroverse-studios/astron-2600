@@ -178,9 +178,9 @@ MeInput lda btnNew
         lda .lo,x
         pha
 .out    rts
-.lo     .byte <(MeFriend-1), <(MeNew-1), <(MeChart-1), <(MeSky-1), <(MePair-1)
-.hi     .byte >(MeFriend-1), >(MeNew-1), >(MeChart-1), >(MeSky-1), >(MePair-1)
-MeCount .byte 3, 3, 4
+.lo     .byte <(MeFriend-1), <(MeNew-1), <(MeChart-1), <(MeSky-1), <(MePair-1), <(MeQr-1)
+.hi     .byte >(MeFriend-1), >(MeNew-1), >(MeChart-1), >(MeSky-1), >(MePair-1), >(MeQr-1)
+MeCount .byte 4, 3, 4
 
 ; Another date, and one person.
 MeNew   lda #0
@@ -216,6 +216,9 @@ MeChart lda csel
         sta csel
 .c      ldy #1
         bne .back
+; The date, or the two dates, as a code for a phone.
+MeQr    lda #7
+        bne MeRoom
 MePair  ldy #5
 .back   lda cusp
         ora #$80
