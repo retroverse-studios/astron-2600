@@ -2,7 +2,7 @@
 
 An astrology toy for the Atari 2600, for one person or two. Enter a birth date, and the Sun, the Moon and eight planets take the places they had that day. This manual is for build 0.6.1.
 
-The places are real astronomy. The meanings come from an old tradition, and nothing here predicts anything. Please do not choose a house, a doctor or a spouse with it.
+The places are real astronomy. The meanings come from an old tradition, and there is no scientific evidence that astrology works. Nothing here predicts anything. Please do not choose a house, a doctor or a spouse with it.
 
 ## Look up
 

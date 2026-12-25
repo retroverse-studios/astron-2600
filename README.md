@@ -2,7 +2,7 @@
 
 An astrology toy for the **Atari 2600**. Enter a birth date, and the Sun runs round a wheel of twelve signs and stops where it was that day. Then the Moon and eight planets come out, one at a time, on a whole chart. Choose one and read its page, in a warm voice or a dry one. Then add a friend's birthday and see the two of you on one wheel. A companion to [NUMERON](https://numeron-2600.retroverse.studio/).
 
-The positions are real. The meaning belongs to the tradition, and nothing here predicts anything.
+The positions are real. The meaning belongs to the tradition, and there is no scientific evidence that astrology works. It is for fun, and nothing here predicts anything.
 
 **Status, 2026-12-24:** build 0.6.1. It has the title screen, the date, the wheel, the Sun, the whole chart and its pages, two people compared, and a QR code that takes the report to a phone.
 
