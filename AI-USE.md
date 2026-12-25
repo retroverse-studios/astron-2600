@@ -32,7 +32,7 @@ I am a long-time watcher of the 2600 scene who makes things with AI. I am not an
 
 ## What AI did not make
 
-Astrology itself, which is an old tradition with many authors, and its signs. The [Swiss Ephemeris](https://www.astro.com/swisseph/), which our app uses and which the days each body changed sign come from. The sums for their places are fitted to it too. The picture's method comes from the 2600's programmers over many years: the kit's documents say where. The [Stella](https://stella-emu.github.io/) emulator and the [dasm](https://dasm-assembler.github.io/) assembler, which the build uses.
+Astrology itself, which is an old tradition with many authors, and its signs. The [Swiss Ephemeris](https://www.astro.com/swisseph/), which our app uses and which the days each body changed sign come from. The sums for their places are fitted to it too. The picture's method comes from the 2600's programmers over many years: the kit's documents say where. The [Stella](https://stella-emu.github.io/) emulator and the [dasm](https://dasm-assembler.github.io/) assembler, which the build uses. The web page plays the cartridge with [6502.ts](https://github.com/6502ts/6502.ts), an emulator by Christian Speckner and contributors (MIT licence).
 
 ## How the work is checked
 
