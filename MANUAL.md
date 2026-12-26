@@ -98,7 +98,9 @@ Choose SEND TO MY PHONE from the list. The console works out a QR code, which ta
 
 On the page you can give the report a name and save it, print it, and change its voice. Saved reports are listed there, to open again or delete. Save an archive makes one file of them all, to keep or to load into another browser.
 
-The code holds nothing but the web address and the dates. The dates come after a # in the link, and a browser does not send that part to the web site. Saved reports stay in the browser on that phone.
+The code holds nothing but the web address and the dates. The dates come after a # in the link, and a browser does not send that part to the web site. Saved reports stay in the browser on that phone. If you want to share it, send somebody the link. Whoever has it can see the dates in it.
+
+The page has a button, See the full reading, that opens the same reading in the bigger ASTRON. It goes there in the same private way.
 
 If the camera will not take it, stand back a little, and turn the brightness of the television down. Fire goes back to the list.
 

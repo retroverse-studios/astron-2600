@@ -63,6 +63,8 @@ function draw() {
   $("when").textContent = r.name ? dates(r) : "";
   document.title = `${r.name || dates(r)}: ASTRON for the Atari 2600`;
   $("name").value = r.name || "";
+  $("sharing").hidden = $("copying").hidden = false;
+  $("copied").textContent = "";
   $("big").href = "https://astron.retroverse.studio/app/#" + r.dates.join("");
   $("asks").textContent = two ? "It opens the ASTRON app, and takes both birthdays with it. It will ask where each of you was born, and the time if you know it." : "It opens the ASTRON app, and takes the birthday with it. It will ask where you were born, and the time if you know it.";
   const lines = base(), show = two ? null : wheel(skies[0].map((s) => s[2]));
@@ -163,3 +165,10 @@ addEventListener("hashchange", fromLink);
 addEventListener("popstate", fromLink);
 fromLink();
 stock();
+
+$("copy").addEventListener("click", () => {
+  const link = location.origin + location.pathname + new URL($("big").href).hash;
+  const say = (t) => { $("copied").textContent = t; };
+  if (!navigator.clipboard) return say("Copy the address at the top of the browser.");
+  navigator.clipboard.writeText(link).then(() => say("Copied."), () => say("Copy the address at the top of the browser."));
+});
