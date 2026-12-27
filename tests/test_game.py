@@ -437,6 +437,9 @@ def choose(g, which, action):
     g.frames(12)
 
 
+SAID = []                                       # what each code said after the #
+
+
 def is_code(g, dates, expect, back=True):
     """The code for a phone, from the menu: every square of it. Then the menu again."""
     n = qr.SIZES[qr.VERSION][0]
@@ -444,8 +447,14 @@ def is_code(g, dates, expect, back=True):
         if g.z("room") == 7 and not g.z("clearing") and g.z("qready") and g.z("qstep") == g.sym["QS_DONE"]:
             break
         g.frame()
-    want = bytes(qr.picture(qr.VERSION, qr.astron("".join(f"{y}{m:02d}{d:02d}" for y, m, d in dates))))
-    expect(f"the code for {dates}", bytes(g.m.e3ram[g.sym["RAM_QR"]][:6 * n]) == want)
+    plain, drawn, ok = "".join(f"{y}{m:02d}{d:02d}" for y, m, d in dates), bytes(g.m.e3ram[g.sym["RAM_QR"]][:6 * n]), False
+    try:
+        text = qr.read(drawn)                   # what it says, and then the dates out of that
+        ok = qr.unpack(text) == plain and plain[:8] not in text and drawn == bytes(qr.picture(qr.VERSION, qr.astron(text)))
+        SAID.append(text)
+    except (AssertionError, IndexError, ValueError):
+        pass
+    expect(f"the code for {dates}", ok)
     g.frames(3)
     if back:
         g.press(fire=True)
@@ -471,6 +480,7 @@ def timed(g, names):
 def codes(seed):
     """Any dates at all, put in the cartridge's hands, and every way out of the code."""
     g, wrong, rnd = Quick(ROM, SYM), [], random.Random(seed)
+    SAID.clear()
 
     def expect(what, ok):
         if not ok:
@@ -520,7 +530,8 @@ def codes(seed):
         g.press(**{how: True})
         g.frames(12)
         expect(f"{how} goes to the date", g.z("room") == 0 and keep[g.sym["K_FRIEND"]] == 0)
-    out = [(not wrong, f"the code for a phone, {len(some)} times, and out by {how} {wrong[:3]}")]
+    keys = len({t[:3] for t in SAID})
+    out = [(not wrong, f"the code for a phone, {len(some)} times, and out by {how} {wrong[:3]}"), (keys * 10 >= len(SAID) * 8, f"{len(SAID)} codes were scrambled {keys} ways")]
     needs = [g.rom[g.sym["SL_QR"] * 2048 + (g.sym["QrNeed"] & 0x7FF) + i] for i in range(1, 5)]
     out += [(took[k] <= (n - 1) * 64, f"{k} takes {took[k]} cycles at most, and asks for {n * 64}") for k, n in zip(took, needs)]
     rest = []
@@ -538,11 +549,12 @@ def standard():
     ok, rnd = True, random.Random(1)
     for i in range(60):
         dates = "".join(f"{rnd.randrange(1900, 2100)}{rnd.randrange(1, 13):02d}{rnd.randrange(1, 29):02d}" for _ in range(1 + i % 2))
+        text = qr.message(dates, [rnd.randrange(256) for _ in range(3)])
         q = qrcode.QRCode(qr.VERSION, qrcode.constants.ERROR_CORRECT_M, border=0, mask_pattern=qr.MASK)
-        for text, mode in ((qr.SITE, MODE_ALPHA_NUM), ("#", MODE_8BIT_BYTE), (dates, MODE_NUMBER)):
-            q.add_data(QRData(text.encode(), mode))
+        for part, mode in ((qr.SITE, MODE_ALPHA_NUM), ("#", MODE_8BIT_BYTE), (text, MODE_NUMBER)):
+            q.add_data(QRData(part.encode(), mode))
         q.make(fit=False)
-        ok &= [[bool(v) for v in r] for r in q.get_matrix()] == qr.astron(dates)
+        ok &= [[bool(v) for v in r] for r in q.get_matrix()] == qr.astron(text) and qr.unpack(text) == dates
     return [(ok, "60 codes from tools/qr.py are the qrcode library's, square for square")]
 
 

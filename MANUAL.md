@@ -1,6 +1,6 @@
 # ASTRON: the manual
 
-An astrology toy for the Atari 2600, for one person or two. Enter a birth date, and the Sun, the Moon and eight planets take the places they had that day. This manual is for build 0.6.1.
+An astrology toy for the Atari 2600, for one person or two. Enter a birth date, and the Sun, the Moon and eight planets take the places they had that day. This manual is for build 0.7.
 
 The places are real astronomy. The meanings come from an old tradition, and there is no scientific evidence that astrology works. Nothing here predicts anything. Please do not choose a house, a doctor or a spouse with it.
 
@@ -98,7 +98,7 @@ Choose SEND TO MY PHONE from the list. The console works out a QR code, which ta
 
 On the page you can give the report a name and save it, print it, and change its voice. Saved reports are listed there, to open again or delete. Save an archive makes one file of them all, to keep or to load into another browser.
 
-The code holds nothing but the web address and the dates. The dates come after a # in the link, and a browser does not send that part to the web site. Saved reports stay in the browser on that phone. If you want to share it, send somebody the link. Whoever has it can see the dates in it.
+The code holds nothing but the web address and the dates. The dates come after a # in the link, and a browser does not send that part to the web site. The console scrambles them, another way each time, so nobody reads them at a glance. Saved reports stay in the browser on that phone. If you want to share one, open it and press Copy the link. Scrambling is not a lock: whoever has the link can open it and see the dates.
 
 The page has a button, See the full reading, that opens the same reading in the bigger ASTRON. It goes there in the same private way.
 

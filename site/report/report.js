@@ -1,6 +1,7 @@
 // report.html: the dates after the # become the cartridge's report, and reports are kept on a shelf in the browser.
 import { parse, sky, wheel, base, symbol, reading, pairs, signName, bodyName } from "./sky.js";
 import * as shelf from "./shelf.js";
+import { pack, unpack } from "./link.js";
 
 const KEY = "astron-2600-reports", $ = (id) => document.getElementById(id);
 const MONTHS = "January February March April May June July August September October November December".split(" ");
@@ -65,7 +66,7 @@ function draw() {
   $("name").value = r.name || "";
   $("sharing").hidden = $("copying").hidden = false;
   $("copied").textContent = "";
-  $("big").href = "https://astron.retroverse.studio/app/#" + r.dates.join("");
+  $("big").href = "https://astron.retroverse.studio/app/#" + pack(r.dates);
   $("asks").textContent = two ? "It opens the ASTRON app, and takes both birthdays with it. It will ask where each of you was born, and the time if you know it." : "It opens the ASTRON app, and takes the birthday with it. It will ask where you were born, and the time if you know it.";
   const lines = base(), show = two ? null : wheel(skies[0].map((s) => s[2]));
   dots($("wheel"), show || lines, (v, x, y) => v && (show && !lines[y][x] ? "#ffe9a0" : "#8c84d8"));
@@ -109,21 +110,24 @@ function stock() {
 }
 function open(r) {
   shown = { ...r };
-  history.pushState(null, "", "#" + r.dates.join(""));
+  history.pushState({ dates: r.dates }, "", here());
   $("notice").hidden = true;
   draw();
   scrollTo(0, 0);
   $("title").focus({ preventScroll: true });
 }
-function fromLink() {
-  const t = location.hash.slice(1);
+// The address bar does not keep a reading: it is taken out of the link, and the browser
+// remembers it for this page's back button and for loading it again.
+const here = () => location.pathname + location.search;
+function arrive() {
+  const t = location.hash.slice(1), got = unpack(t);
+  if (t && !got && !/^[0-9A-Z]{8,}$/.test(t)) return;           // a place on this page
+  if (got) history.replaceState({ dates: got }, "", here());
+  const r = got || !t ? history.state : null;
   shown = null;
   $("notice").hidden = true;
-  if (/^\d{8}(\d{8})?$/.test(t)) {
-    const list = t.match(/\d{8}/g);
-    if (valid(list)) shown = (box && shelf.read(box, KEY).find((r) => String(r.dates) === String(list))) || { id: null, dates: list, name: "" };
-    else tell("The link has a date the cartridge does not know. It goes from 1900 to 2099.");
-  }
+  if (r && Array.isArray(r.dates) && valid(r.dates)) shown = (box && shelf.read(box, KEY).find((s) => s && String(s.dates) === String(r.dates))) || { id: null, name: "", ...r };
+  else if (t) tell("That link does not hold a reading. Part of it may be missing.");
   draw();
 }
 
@@ -134,7 +138,7 @@ $("keep").onsubmit = (e) => {
     draw();
     stock();
     tell("Saved on this device.");
-  } catch { tell("This browser will not store anything for this page, so the report cannot be saved. You can still print it, or keep the link."); }
+  } catch { tell("This browser will not store anything for this page, so the report cannot be saved. You can still print it, or copy the link."); }
 };
 $("print").onclick = () => print();
 document.querySelectorAll("[data-voice]").forEach((b) => { b.onclick = () => { voice = +b.dataset.voice; draw(); }; });
@@ -161,14 +165,14 @@ $("file").onchange = async () => {
     tell(`${n.added} added` + (n.had ? `, ${n.had} already here` : "") + (n.bad ? `, ${n.bad} could not be read` : "") + ".");
   } catch { tell("That file is not an archive from this page, or the browser will not store it. Nothing was changed."); }
 };
-addEventListener("hashchange", fromLink);
-addEventListener("popstate", fromLink);
-fromLink();
+addEventListener("hashchange", arrive);
+addEventListener("popstate", arrive);
+arrive();
 stock();
 
 $("copy").addEventListener("click", () => {
   const link = location.origin + location.pathname + new URL($("big").href).hash;
   const say = (t) => { $("copied").textContent = t; };
-  if (!navigator.clipboard) return say("Copy the address at the top of the browser.");
-  navigator.clipboard.writeText(link).then(() => say("Copied."), () => say("Copy the address at the top of the browser."));
+  if (!navigator.clipboard) return say("Copy this: " + link);
+  navigator.clipboard.writeText(link).then(() => say("Copied."), () => say("Copy this: " + link));
 });

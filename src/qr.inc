@@ -30,9 +30,9 @@ qi      = cusp                  ; how far it has got
 qready  = stop                  ; 1: there is a code to show
 qk      = ROOM0                 ; the byte of the message
 qb      = ROOM0+1               ; and its bits, as they go
-qv      = ROOM0+2               ; the ten bytes that change
+qv      = ROOM0+2               ; the bytes that change, QR_VARS of them
 QSUB_LEN = 32
-qsub    = ROOM0+12              ; routines that must run while the RAM is in the window
+qsub    = ROOM0+2+QR_VARS       ; routines that must run while the RAM is in the window
 QROOM_END = qsub+QSUB_LEN
         IF QROOM_END > $F4
             ECHO "the QR code's variables are too many"
@@ -49,7 +49,7 @@ qn      = rows                  ; how many digits there are
 QR_CHUNK = 32
 QS_BASE  = 0                    ; copy the empty code,
 QS_KERN  = 1                    ; and the kernel
-QS_DIGIT = 2                    ; the dates' digits,
+QS_DIGIT = 2                    ; the dates' digits, scrambled,
 QS_BITS  = 3                    ; as bits
 QS_CODE  = 4                    ; the bytes, one at a time
 QS_DONE  = 5
@@ -115,7 +115,7 @@ QrWork  tax
         lda #1
         sta TIM64T
 .out    rts
-QrNeed  .byte 34, 34, 14, 14, 24           ; turns of the timer, for each qstep
+QrNeed  .byte 34, 34, 34, 14, 24           ; turns of the timer, for each qstep
 .do     lda .hi,y
         pha
         lda .lo,y
@@ -172,12 +172,29 @@ QrCopy  ldx qi
 .len    .byte QR_N*6, QrKernEnd-QrKern
 
 ; The digits, year first: the first person's date, if there are two, and this one.
+; Three more go before them, from the clock at the moment the code was asked for.
+; Then they are scrambled, so the link does not show a birthday to anybody who
+; only sees it: each has the scrambled one before it and the one three before
+; added, and the tens dropped. The page does the same backwards.
         SUBROUTINE
 QrDigits
         inc qstep
+        lda frame
+        ldx #0
+        jsr .two                ; its tens, which can be over 9, and its last digit
+        lda qec
+        jsr .key
+        sta qec
+        lda frame
+        lsr
+        lsr
+        lsr
+        lsr
+        jsr .key
+        sta qec+2
         ldx #K_FRIEND
         jsr GetPlace
-        ldx #0
+        ldx #3
         cpy #2
         bne .now
         ldx #K_DATE+1
@@ -188,7 +205,7 @@ QrDigits
         sty bj                  ; the year
         inx
         jsr GetPlace            ; the day
-        ldx #0
+        ldx #3
         jsr .date
 .now    lda mon
         sta bi
@@ -196,8 +213,23 @@ QrDigits
         sta bj
         ldy eday
         jsr .date
-        stx qn                  ; how many: 8 or 16
+        stx qn                  ; how many: 11 or 19
+        ldx #3
+.s      lda qec,x
+        clc
+        adc qec-1,x
+        adc qec-3,x
+        jsr .key
+        sta qec,x
+        inx
+        cpx qn
+        bne .s
         rts
+.key    cmp #10                 ; the last digit of it
+        bcc .k
+        sbc #10
+        bcs .key
+.k      rts
 .date   sty bk
         lda bj                  ; 19 or 20, and the rest of the year
         ldy #19
@@ -226,7 +258,7 @@ QrDigits
         rts
 
 ; The bits. First the message's own mark and how many digits, then three digits
-; at a time, then nothing, to the end of the byte. qi: 0, then 1 and the digits done.
+; at a time, then nothing, to the end of the byte, and filler. qi: 0, then 1 and the digits done.
         SUBROUTINE
 QrBits  ldx qi
         bpl .on
@@ -236,11 +268,6 @@ QrBits  ldx qi
         lda #1 << (QR_VAR_BITS & 7)  ; its first bits never change
         ora #QR_VAR_HEAD
         sta qb
-        ldx #3                  ; filler, for the bytes one date leaves over
-.f      lda .fill,x
-        sta qv+6,x
-        dex
-        bpl .f
         lda qn                  ; 0001, and the count in ten bits
         asl
         asl
@@ -328,7 +355,16 @@ QrBits  ldx qi
         bcc .y
         ldx qk
         sta qv,x
-.even   lda #0
+        inc qk
+.even   ldx qk                  ; and filler
+        lda #$EC
+.f      cpx #QR_VARS
+        bcs .full
+        sta qv,x
+        eor #$EC^$11
+        inx
+        bne .f
+.full   lda #0
         sta qk
         sta qi
         sta qn
@@ -339,7 +375,6 @@ QrBits  ldx qi
         bpl .c
         rts
 .bits   .byte 4, 7, 10
-.fill   .byte $EC, $11, $EC, $11
 
 ; Half of the work on one byte, qk of the message or of the correction: qn is 1
 ; when the correction has it, and its squares are still to turn.

@@ -34,7 +34,7 @@ Built 2026-12-23. Fire held on the chart or a page asks what next, and one answe
 
 Built 2026-12-24. Michael asked whether a report could be got out of the cartridge, and agreed to a QR code that opens the cartridge's own site.
 
-- The code holds the site's address, a #, and one date or two, as digits. It is version 3 of the standard, 29 squares across, at correction level M, with one mask always.
+- The code holds the site's address, a #, and one date or two, as digits. They are scrambled since build 0.7: three digits from the clock go first, and each one after has the scrambled one before it and the one three before added, less the tens. It keeps a link from being read at a glance, and is not a lock. It is version 3 of the standard, 29 squares across, at correction level M, with one mask always.
 - The console starts from the code of an empty message, and turns over a square for each 1 in the real one. The correction bytes are worked out with tables of logs. It takes about half a second.
 - The squares are playfield, solid and dark on a light screen: the wheel's picture has dark lines through it, which a camera would not like. The room has a display routine of its own, run from the cartridge's RAM.
 - The page does the cartridge's sums again, in the browser, from the same tables and words. A report is kept as its dates and a name, in the browser's storage. An archive is a file of them, with the words written out.

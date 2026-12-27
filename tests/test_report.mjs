@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sky, parse, wheel, reading, pairs } from "../site/report/sky.js";
+import { pack as makeLink, unpack } from "../site/report/link.js";
 import { put, take, read, merge, pack, MOST } from "../site/report/shelf.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -22,6 +23,22 @@ let ok = true;
 const say = (good, text) => { ok &&= good; console.log((good ? "  ok    " : "  FAIL  ") + text); };
 for (const [k, w] of Object.entries(wrong)) say(!w.length, `${k} on ${k === "chart" ? 40 : cases.length} dates ${w.slice(0, 3)}`);
 say(["19870231", "18991231", "21000101", "19000229", "1987071", "abcdefgh", "20001301"].every((t) => !parse(t)) && parse("20000229"), "days that never were are refused");
+
+// the links, against tools/qr.py
+const made = JSON.parse(execFileSync("python3", ["-c", `
+import json, random, sys
+sys.path.insert(0, "tools")
+import qr
+r = random.Random(7)
+out = []
+for i in range(400):
+    dates = ["%d%02d%02d" % (r.randrange(1900, 2100), r.randrange(1, 13), r.randrange(1, 29)) for _ in range(1 + i % 2)]
+    key = [r.randrange(10) for _ in range(3)]
+    out.append([dates, key, qr.message("".join(dates), key)])
+print(json.dumps(out))`], { cwd: root }));
+say(made.every(([dates, key, text]) => makeLink(dates, key) === text && same(unpack(text), dates)), `${made.length} links are scrambled as the cartridge does it, and come back`);
+say(new Set(Array.from({ length: 50 }, () => makeLink(["19870714"]))).size > 40, "a link is another one each time");
+say(["", "19870714", "1987071419620204", "1234567890", "main", "1".repeat(20)].every((t) => !unpack(t)), "what is not a link is refused");
 
 // the shelf, with a stand-in for the browser's storage
 const box = { m: {}, getItem(k) { return this.m[k] ?? null; }, setItem(k, v) { this.m[k] = String(v); } }, valid = (d) => d.every(parse);

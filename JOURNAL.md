@@ -100,3 +100,10 @@ Michael tried the QR code and it worked. He asked for a quiet link from the repo
 **On to the big one (2026-12-26).** Michael wanted people to be able to stay with the Atari reading or take the same one to the full version. The reading page has a button for it now, See the full reading, and nothing has to be typed twice. The app then asks for the place and the time of birth, which the cartridge never knew.
 
 **Privacy first (2026-12-27).** Michael asked for this to be said clearly: private, and share it if you want to. The reading page, the front page and the manual now say that no server gets the reading, and why. The reading page has a button to copy the link.
+
+**Build 0.7 (2026-12-27): the link is scrambled.** Michael asked if the link could be made harder for others to read: "Just some attempt at privacy, 6507 no super powerful but still." 
+
+- The console takes three digits from its clock, puts them first, and mixes each digit with the ones before it. The same birthday makes a different link each time. The page undoes it, so whoever has the link can still open it, and the site says so.
+- The first try got single dates wrong. The code is filled up with two bytes that take turns, and the longer message had put them out of step. The test that reads every square found it.
+- Nobody had the cartridge yet, so links from older builds are not read any more.
+- The page takes the dates out of the address bar, and the lettering comes from this site now, not from Google.

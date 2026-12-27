@@ -7,9 +7,7 @@
 <meta name="description" content="The full report from the ASTRON cartridge: ten places in the sky on the day you were born, or two people compared. Save it, print it, or keep a shelf of them in your browser.">
 <meta name="theme-color" content="#141a48">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="report/report.css">
 <script type="module" src="report/report.js"></script>
@@ -56,8 +54,8 @@
 
 <section id="private">
   <h2>Private, unless you share it</h2>
-  <p>No server gets your birthday. The dates are in the part of the link after the #, and a browser keeps that part to itself. The full reading opens the same way.</p>
-  <p id="sharing" hidden>If you want to share it, send somebody the link. Whoever has it can see the dates in it.</p>
+  <p>No server gets your birthday. The dates are in the part of the link after the #, and a browser keeps that part to itself. They are scrambled too, so nobody reads them at a glance, and this page takes them out of the address bar. The full reading opens the same way.</p>
+  <p id="sharing" hidden>If you want to share it, send somebody the link. Scrambling is not a lock: whoever has the link can open it and see the dates.</p>
   <p id="copying" hidden><button class="btn" type="button" id="copy">Copy the link</button> <span id="copied" role="status"></span></p>
 </section>
 
@@ -81,7 +79,7 @@
     <label>A friend's, if you like <input type="date" id="two" min="1900-01-01" max="2099-12-31"></label>
     <button class="btn go">Look up</button>
   </form>
-  <p class="small">This page does the same sums as the cartridge, from the same tables, and uses the same words. The dates are in the part of the link after the #, which a browser does not send to the web site.</p>
+  <p class="small">This page does the same sums as the cartridge, from the same tables, and uses the same words. The dates are scrambled in the part of the link after the #, which a browser does not send to the web site.</p>
 </section>
 
 <p id="app" class="small">Want the whole chart? The <a href="https://astron.retroverse.studio/">ASTRON app</a> adds the time and place you were born, with houses, aspects and transits. It is free, in a browser or on a computer.</p>

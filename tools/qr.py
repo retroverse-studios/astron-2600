@@ -5,7 +5,7 @@
 Two versions of the standard: 3 (29 by 29) for ASTRON and 4 (33 by 33) for
 NUMERON, both with correction level M and one mask, always the same. The link is
 in three pieces: the site in capitals, which pack small, then # and then the
-date. What is after a # is never sent to the web server.
+date, scrambled. What is after a # is never sent to the web server.
 
 The console keeps the finished code of an empty message, and turns over one
 square for each 1 in the data. PATH says which square each bit belongs to, in
@@ -78,6 +78,35 @@ def data(bits, size):
     bits += "0" * (-len(bits) % 8)
     out = [int(bits[i:i + 8], 2) for i in range(0, len(bits), 8)]
     return out + [(0xEC, 0x11)[i % 2] for i in range(size - len(out))]
+
+
+# ------------------------------------------------------------------ the scrambling
+def scramble(plain, key, n):
+    """Three symbols picked by chance, and then each one with the scrambled one
+    before it and the one three before added, in arithmetic that goes round at n.
+    The way back is public, so this keeps a link from being read at a glance. It
+    is not a lock: whoever has the link can open it."""
+    out = [k % n for k in key]
+    for v in plain:
+        out.append((v + out[-1] + out[-3]) % n)
+    return out
+
+
+def unscramble(c, n):
+    return [(c[i] - c[i - 1] - c[i - 3]) % n for i in range(3, len(c))]
+
+
+def bits_of(version, strips):
+    """The message's bits, from the six strips of a finished code."""
+    _, _, blocks, ec = SIZES[version]
+    n, p, out = SIZES[version][0], path(version), []
+    for b, size in enumerate(blocks):
+        at = sum(blocks[:b]) + b * ec
+        for spots in p[at:at + size]:
+            for r, c in spots:
+                k, bit = strip(version, c)
+                out.append(str(int(bool(strips[k * n + n - 1 - r] & bit) ^ ((r + c) % 2 == 0))))
+    return "".join(out)
 
 
 # ------------------------------------------------------------------ the squares
@@ -215,18 +244,39 @@ FIXED = alnum(SITE) + octets("#")
 
 
 def tables(out):
-    write(out, VERSION, FIXED, len(FIXED) // 8, 10)
+    write(out, VERSION, FIXED, len(FIXED) // 8, sum(SIZES[VERSION][2]) - len(FIXED) // 8)
 
 
-def link(dates):
-    return SITE + "#" + dates
-
-
-def astron(dates):
+def message(dates, key=(0, 0, 0)):
     """dates: YYYYMMDD, once or twice."""
-    return code(VERSION, FIXED + digits(dates))
+    return "".join(str(v) for v in scramble([int(c) for c in dates], key, 10))
+
+
+def unpack(text):
+    return "".join(str(v) for v in unscramble([int(c) for c in text], 10))
+
+
+def read(strips):
+    """What a finished code says after the #."""
+    b = bits_of(VERSION, strips)
+    assert b.startswith(FIXED + "0001"), "not this site's"
+    at, out = len(FIXED) + 14, ""
+    left = int(b[at - 10:at], 2)
+    while left:
+        n = min(left, 3)
+        out, at, left = out + f"{int(b[at:at + (0, 4, 7, 10)[n]], 2):0{n}d}", at + (0, 4, 7, 10)[n], left - n
+    return out
+
+
+def link(dates, key=(0, 0, 0)):
+    return SITE + "#" + message(dates, key)
+
+
+def astron(text):
+    """The code that says this after the #."""
+    return code(VERSION, FIXED + digits(text))
 
 
 if __name__ == "__main__":
-    for row in astron(sys.argv[1]):
+    for row in astron(message(sys.argv[1], os.urandom(3))):
         print("".join("##" if v else "  " for v in row))
