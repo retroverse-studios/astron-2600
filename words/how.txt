@@ -1,0 +1,13 @@
+# The page behind DOWN on the title. A blank line ends a part: its first line is the heading.
+# All the Fortune Machines have the same three headings, in the same colours.
+WHAT YOU DO
+TELL IT THE DAY THAT YOU
+WERE BORN.
+
+WHAT IT DOES
+IT FINDS THE SUN, MOON
+AND PLANETS THAT DAY.
+
+WHAT IT IS FOR
+EACH HAS A SIGN TO READ.
+DOES IT SOUND LIKE YOU?

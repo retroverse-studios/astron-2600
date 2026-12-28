@@ -79,3 +79,4 @@ As in NUMERON: the joystick and fire do everything, fire goes on, fire held for 
 6. The web page. Built 2026-12-23.
 7. The manual, the box and the labels. Made 2026-12-24.
 8. The code for a phone, and the report page. Built 2026-12-24, build 0.6.
+9. A page about how it works, behind down on the title, the same in every Fortune Machine, with a QR code behind it for the manual. Built 2026-12-28, build 0.8.

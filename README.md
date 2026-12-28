@@ -4,7 +4,7 @@ An astrology toy for the **Atari 2600**. Enter a birth date, and the Sun runs ro
 
 The positions are real. The meaning belongs to the tradition, and there is no scientific evidence that astrology works. It is for fun, and nothing here predicts anything.
 
-**Status, 2026-12-27:** build 0.7. It has the title screen, the date, the wheel, the Sun, the whole chart and its pages, two people compared, and a QR code that takes the report to a phone.
+**Status, 2026-12-28:** build 0.8. It has the title screen, the date, the wheel, the Sun, the whole chart and its pages, two people compared, and a QR code that takes the report to a phone.
 
 ![The title: a stargazer at a telescope, and the signs going over](art/title.png)
 
@@ -20,7 +20,7 @@ It plays in your browser at [astron-2600.retroverse.studio](https://astron-2600.
 
 [`downloads/astron.bin`](downloads/astron.bin) is a 64K cartridge of type 3E: `stella -bs 3E downloads/astron.bin`.
 
-- **The title.** Fire goes on. If nothing is touched for two minutes, the title comes back.
+- **The title.** Fire goes on. Down shows how it works, on one page, and down again draws a QR code that opens the manual on a phone. If nothing is touched for two minutes, the title comes back.
 - **The date.** Up and down change the day, the month or the year; hold to go faster. Left and right move between them. Fire goes on.
 - **The Sun.** Fire hurries it.
 - **The answer.** Fire goes on to the whole chart. If the Sun changed sign that day, both signs take turns.

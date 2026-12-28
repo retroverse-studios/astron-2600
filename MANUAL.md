@@ -1,6 +1,6 @@
 # ASTRON: the manual
 
-An astrology toy for the Atari 2600, for one person or two. Enter a birth date, and the Sun, the Moon and eight planets take the places they had that day. This manual is for build 0.7.
+An astrology toy for the Atari 2600, for one person or two. Enter a birth date, and the Sun, the Moon and eight planets take the places they had that day. This manual is for build 0.8.
 
 The places are real astronomy. The meanings come from an old tradition, and there is no scientific evidence that astrology works. Nothing here predicts anything. Please do not choose a house, a doctor or a spouse with it.
 
@@ -20,6 +20,13 @@ Plug a joystick into the left port and turn the console on. Press fire, and the 
 | Fire | Go on. On the year, the Sun sets off |
 
 Years run from 1900 to 2099. The month is a word, so nobody has to ask whether the day comes first.
+
+**In a hurry?** Push down on the title screen. One page says what you do, what the cartridge does with it, and what the answer is for. Push down again and it draws a QR code. Point a phone at it, and this manual opens there. Fire goes back.
+
+<div class="pair">
+<img src="site/img/m-how.png" alt="WHAT YOU DO in yellow, WHAT IT DOES in blue and WHAT IT IS FOR in green, with two lines under each">
+<img src="site/img/m-manual.png" alt="A QR code in dark blue on white, filling the screen">
+</div>
 
 ## The Sun finds your day
 
@@ -111,6 +118,7 @@ If the camera will not take it, stand back a little, and turn the brightness of 
 | Stick | Changes a date, goes round the wheel, chooses from a list |
 | Fire | Goes on, opens a page, or goes back to the wheel |
 | Fire held for a second | On the wheel or a page, asks what next |
+| Down, on the title | Shows how it works, on one page. Down again: a code that opens this manual on a phone |
 | RESET or SELECT | Back to the date |
 | Nothing at all, for two minutes | The stargazer comes back for the next person |
 

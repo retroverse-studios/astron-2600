@@ -30,6 +30,9 @@ SL_MORE         = 20            ; more lists, and more of the readings
 SL_QR           = 21            ; room 7: the QR code,
 SL_QRPATH       = 22            ; and where its bits go
 RAM_KEEP        = 1             ; the RAM bank that keeps the ten places, and a little more
+SL_HOW          = 23            ; room 8: how it works, on one page
+ROOM_HOW        = 8
+HOW_BACK        = 3             ; the title's room, where it goes back to
 
 KIT_SCANLINES   = 1             ; a picture that does not flicker
 KIT_NO_MULTIPLY = 1
@@ -154,6 +157,11 @@ ZPEND
         rorg $F000
         include "qr_path.inc"
         ECHO "slice 22, its squares:", [$F800 - *]d, "bytes free"
+
+        org SL_HOW * $800
+        rorg $F000
+        include "how.inc"
+        ECHO "slice 23, how it works:", [$F800 - *]d, "bytes free"
 
         SUBROUTINE              ; the kit's local labels start afresh
         include "kit_fixed.inc"

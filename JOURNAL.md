@@ -107,3 +107,9 @@ Michael tried the QR code and it worked. He asked for a quiet link from the repo
 - The first try got single dates wrong. The code is filled up with two bytes that take turns, and the longer message had put them out of step. The test that reads every square found it.
 - Nobody had the cartridge yet, so links from older builds are not read any more.
 - The page takes the dates out of the address bar, and the lettering comes from this site now, not from Google.
+
+**Build 0.8 (2026-12-28): how it works.** Michael asked for a short page on how it works in every Fortune Machine, all alike, with a colour for each part. ESPERON had it first. Down on the title opens it: what you do in yellow, what it does in blue, what it is for in green.
+
+- The cartridge only ever said which button to press. It never said what the machine was doing, or what to do with the answer.
+- The page took a slice that was empty, and the stargazer's line of words has a fourth turn: DOWN: HOW IT WORKS.
+- **The manual, on your phone.** Michael asked if the page could have a code for the manual, for somebody at an emulator with a phone beside them. Down again draws it. The address never changes, so the finished squares are in the cartridge and the console works nothing out.

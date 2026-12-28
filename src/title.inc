@@ -128,7 +128,13 @@ TiInput lda tcols               ; not while it is dark
         inc tmode
         lda #SFX_LOOK
         jmp Play0
-.wait   lda iris
+.wait   lda joyNew              ; down: how it works
+        and #$20
+        beq .stay
+        lda #ROOM_HOW
+        sta nextroom
+        rts
+.stay   lda iris
         cmp #20
         bcs .t
         lda frame               ; the light comes up

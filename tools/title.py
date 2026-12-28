@@ -18,7 +18,7 @@ CX, CY = 48, 66                         # the middle of the arch
 ARCH, RIDE = 45.4, 39
 GROUND = 65                             # the first row that hides a sign
 PLACES, APART, SLOTS = 140, 20, 7       # places along the arch, between one sign and the next, and signs that may be up
-SAY = ["FIRE: LOOK UP", "WHAT WAS THE SKY DOING", "THE DAY YOU WERE BORN?"]
+SAY = ["FIRE: LOOK UP", "WHAT WAS THE SKY DOING", "THE DAY YOU WERE BORN?", "DOWN: HOW IT WORKS"]
 SAY_ROW = 74
 
 # The colours: the name's five zones, the top line first, and the sky's twenty.
