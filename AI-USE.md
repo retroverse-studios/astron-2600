@@ -22,7 +22,7 @@ More than one model may be used as the work goes on.
 
 ## What I did
 
-I brought the idea of numerology and astrology cartridges, from our apps NUMERON and ASTRON. I agreed to the order of work and the name. I asked for a simplified chart, perhaps as part of the final report. I agreed to the pages and their two voices, to a stargazer for the title, to painted pictures in place of drawn ones, to comparing two people, and to a larger cartridge for it. I asked whether a report could be got out of the cartridge, and said what the page should do with one: save it, list the others, delete them, and make an archive. I asked for a page about how it works in every Fortune Machine, the same in each, with a colour for each part, and for a code there that opens the manual on a phone.
+I brought the idea of numerology and astrology cartridges, from our apps NUMERON and ASTRON. I agreed to the order of work and the name. I asked for a simplified chart, perhaps as part of the final report. I agreed to the pages and their two voices, to a stargazer for the title, to painted pictures in place of drawn ones, to comparing two people, and to a larger cartridge for it. I asked whether a report could be got out of the cartridge, and said what the page should do with one: save it, list the others, delete them, and make an archive. I asked for a page about how it works in every Fortune Machine, the same in each, with a colour for each part, and for a code there that opens the manual on a phone. I asked for white words that tell you something and yellow ones for the stick and fire, the same on all five machines.
 
 I am a long-time watcher of the 2600 scene who makes things with AI. I am not an expert on this machine.
 
@@ -42,6 +42,7 @@ Astrology itself, which is an old tradition with many authors, and its signs. Th
 - `make test` also compares the web page's report with the same Python on 2,000 dates: the signs, the places, the words and the wheel. It checks saving, deleting and archives too. It checks that the console, the Python and the page scramble a link in the same way. The codes are compared with those of a separate QR library, and pictures of the screen were read by two programs that read such codes.
 - `make test-app` compares the Python copy of the sums with the app, for the Moon and eight planets on all 73,049 days. Every sign agrees, and every place is within one step of five degrees. The cartridge's own sums were compared with that copy once on about 6,000 days, and all agreed.
 - The Sun's days were compared once with a separate textbook formula. Of 2,400 changes of sign, nine came out a day apart, and each of those was within ten minutes of midnight.
+- `tests/test_ink.py` presses buttons at random, reads the small words off the screen, and checks the colour of each line against one rule. The same test is on all five machines.
 - `tests/test_how.py` goes to the page about how it works and back 18 times, and compares it with its words, dot by dot and colour by colour. It compares the code for the manual square by square, and a program that reads QR codes reads it.
 
 Mistakes may remain. If you find one, please [open an issue](https://github.com/retroverse-studios/astron-2600/issues) or send a pull request.

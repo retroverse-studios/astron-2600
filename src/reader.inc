@@ -277,7 +277,7 @@ RdColours
 
 RdHue   .byte $40, $30, $20, $10, $D0, $C0, $B0, $A0, $90, $70, $60, $50
 RdLum   .byte $0C, $0C, $0C, $0C, $0D, $0D, $0D, $0D, $0D, $0D, $0D, $0D        ; six lines
-        .byte $07, $09, $0B, $09, $07, 0, $08, $08      ; the picture, and the help
+        .byte $07, $09, $0B, $09, $07, 0, $1C, $1C      ; the picture, and the help
         .byte $0C, $0D, $0F, $0F, $0D, 0                ; the top line, the name, and nothing
 
 ; ---------------------------------------------------------------- the pieces

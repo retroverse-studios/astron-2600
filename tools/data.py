@@ -12,6 +12,7 @@ import os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from font import cells  # noqa: E402
+from ink import does, ink  # noqa: E402
 from model import FIRST, SIGNS, STOPS, packed  # noqa: E402
 import chart, pairs, qr, readings, sky, title, wheel  # noqa: E402, E401
 
@@ -170,6 +171,7 @@ def title_pic(out):
     with open(os.path.join(out, "title_pic.inc"), "w") as f:
         f.write("; made by tools/data.py from tools/title.py. Do not edit.\n")
         f.write(f"TI_APART = {title.APART}\nTI_PLACES = {title.PLACES}\nTI_SLOTS = {title.SLOTS}\nTI_GROUND = {80 - title.GROUND}\n")
+        assert [does(t) for t in title.SAY] == [True, False, False, True]      # src/title.inc goes by this
         f.write(f"TI_SAYS = {len(title.SAY)}\nTI_SAY_ROW = {title.SAY_ROW}\nTI_STARS = {len(title.TWINKLES)}\n")
         table_(f, "TiCol", [f"TitlePic+{c * 80}" for c in range(12)])
         at = [title.place(p) for p in range(title.PLACES // 2)]
@@ -305,6 +307,7 @@ def main(out):
         f.write("; made by tools/data.py. Do not edit.\n")
         for i, (name, _) in enumerate(WORDS):
             f.write(f"W_{name} = {i}\n")
+        f.write("        MAC HEAD_INKS           ; the colour of each, on the top line\n        .byte " + ", ".join(f"${ink(t):02X}" for _, t in WORDS) + "\n        ENDM\n")
         table_(f, "Med", [f"Med+{i * 10}" for i in range(MED_ORDER.index("-"))])
         table_(f, "Word", [f"Words+{i * 24}" for i in range(len(WORDS))])
         table_(f, "WheelCol", [f"Wheel+{c * 60}" for c in range(8)])

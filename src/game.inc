@@ -491,7 +491,8 @@ Colours lda flash
 .p      sta zc+Z_WHEEL,x
         dex
         bpl .e
-.top    lda #$0C
+.top    ldy head                ; white, or yellow for what the stick and fire do
+        lda HeadInk,y
         sta zc+Z_HEAD
         lda state
         beq .date
@@ -520,6 +521,7 @@ Colours lda flash
 .u      sta zc+Z_UND
         rts
 
+HeadInk HEAD_INKS
 Grad    .byte $0E, $0E, $0E, $0C, $0C, $0A, $0A, $0A, $08, $08
 Hue     .byte $40, $30, $20, $10, $D0, $C0, $B0, $A0, $90, $70, $60, $50        ; Aries red, and round to Pisces
 

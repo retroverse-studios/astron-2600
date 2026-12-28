@@ -676,8 +676,11 @@ ChColours
         jsr .zone
         dex
         bpl .r
-        lda #$0E
-        sta zc+Z_HEAD
+        lda #$0E                ; its name is white, and what the stick and fire do is yellow
+        ldx cturn
+        beq .h
+        lda #$1C
+.h      sta zc+Z_HEAD
 .r0     rts
 .zone   ldy ChZone,x            ; the chart's 25 zones from the top down
         sta zc,y

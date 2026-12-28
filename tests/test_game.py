@@ -432,7 +432,7 @@ def choose(g, which, action):
     assert g.z("mlist") == which
     for _ in range(at):
         g.press("D")
-    assert g.z("msel") == at and [g.z("zc", z) for z in (3, 6, 9, 12)] == [0x0E if i == at else 0x86 for i in range(4)]
+    assert g.z("msel") == at and [g.z("zc", z) for z in (3, 6, 9, 12)] == [0x1C if i == at else 0x08 for i in range(4)]
     g.press(fire=True)
     g.frames(12)
 
@@ -910,7 +910,7 @@ def opening():
         n += 1
     out.append((n < 90, f"the title is up in {n} frames"))
     g.frame()
-    expect(f"its colours {lit()}", lit() == full)
+    expect(f"its colours {lit()}", lit() == full[:-2] + [0x1C] * 2)        # the first words are about fire, so they are yellow
     for i in range(1900):
         # What the last picture showed: the signs already moved on, and the star.
         g.shot = None
@@ -929,6 +929,8 @@ def opening():
         g.frame()
         if not g.z("thalf") and g.top(74) not in words:
             words.append(g.top(74))
+        if not g.z("thalf") and g.z("tt") > 2:
+            expect(f"the colour of {g.top(74)}", set(lit()[-2:]) == {0x1C if ":" in g.top(74) else 0x0E})
     out.append((sorted(words) == sorted(title.SAY), f"the title says {words}"))
     out.append((not wrong, f"the title, dot for dot {wrong[:3]}"))
     g.finish(out)

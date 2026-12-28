@@ -692,8 +692,14 @@ TwColours
         sta.wy zc,y
         dex
         bpl .rain
-.top    lda #$0E
-        sta zc+Z_HEAD
+.top    lda #$0E                ; white, and yellow for what the stick and fire do
+        ldx von
+        cpx #VIEWS-1
+        bcc .h
+        ldx cturn
+        beq .h
+        lda #$1C
+.h      sta zc+Z_HEAD
         rts
 .zone   .byte 21, 22, 23, 24, 25, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
 .grad   .byte 6, 6, 8, 8, 8, 10, 10, 10, 12, 12, 12, 14, 14, 14, 12, 12, 12, 10, 10, 10, 8, 8, 8, 6, 6

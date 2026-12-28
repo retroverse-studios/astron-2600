@@ -14,7 +14,7 @@ all: $(ROM)
 $(GEN)/font.inc: tools/font.py $(KIT)/tools/make_font.py
 	@mkdir -p $(GEN)
 	$(PY) tools/font.py $@
-$(GEN)/pics.inc: tools/data.py tools/font.py tools/model.py tools/wheel.py tools/chart.py tools/title.py tools/pairs.py tools/qr.py tools/readings.py tools/sky.py tools/sun_days.txt tools/sky_signs.txt tools/elements.json
+$(GEN)/pics.inc: tools/data.py tools/font.py tools/model.py tools/wheel.py tools/chart.py tools/title.py tools/pairs.py tools/qr.py tools/readings.py tools/sky.py tools/sun_days.txt tools/sky_signs.txt tools/elements.json tools/ink.py
 	@mkdir -p $(GEN)
 	$(PY) tools/data.py $(GEN)
 
@@ -30,6 +30,7 @@ test: $(ROM)
 	$(PY) $(KIT)/tools/vendor.py --check .
 	$(PY) tests/test_game.py
 	$(PY) tests/test_how.py
+	$(PY) tests/test_ink.py
 	$(MAKE) test-report
 
 # The web page's report, in site/report/, against the same Python. Needs Node.

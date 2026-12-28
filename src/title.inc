@@ -205,7 +205,16 @@ TiColours
 .p      sta zc+Z_HEAD,x
         dex
         bpl .n
-        rts
+        lda zc+Z_WHEEL+18       ; the words, once they are lit: white, or yellow for what the stick and fire do
+        beq .out
+        lda #$1C
+        ldx tsay                ; the first and the last of the four are yellow
+        beq .y
+        cpx #3*24
+        bne .out
+.y      sta zc+Z_WHEEL+18
+        sta zc+Z_WHEEL+19
+.out    rts
 
 ; ---------------------------------------------------------------- the signs
 ; TiNext: the sign taken off goes back a dot further along. After the last of

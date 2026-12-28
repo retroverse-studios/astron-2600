@@ -15,7 +15,7 @@ import qr                                   # noqa: E402
 
 WIDE, HIGH = 96, 80
 PARTS = [(0x1A, 0x1E), (0x9A, 0x9E), (0xCA, 0xCE)]     # yellow, blue, green: the heading, and its two lines
-FOOT = 0x0A
+FOOT = 0x1C                             # yellow: what the stick and fire do. tools/ink.py has the rule
 FOOT_WORDS = ("FIRE: BACK", "DOWN: MANUAL")
 MANUAL = "manual.html"                      # on the cartridge's own site. The site packs small in capitals, but a page's name cannot be
 

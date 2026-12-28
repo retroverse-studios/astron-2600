@@ -113,3 +113,7 @@ Michael tried the QR code and it worked. He asked for a quiet link from the repo
 - The cartridge only ever said which button to press. It never said what the machine was doing, or what to do with the answer.
 - The page took a slice that was empty, and the stargazer's line of words has a fourth turn: DOWN: HOW IT WORKS.
 - **The manual, on your phone.** Michael asked if the page could have a code for the manual, for somebody at an emulator with a phone beside them. Down again draws it. The address never changes, so the finished squares are in the cartridge and the console works nothing out.
+
+**White tells, yellow does, 2026-12-28.** Michael asked if the two lines of words could follow a standard: white for information, yellow for the stick and fire. There was none. So all five Fortune Machines have one rule now, in `tools/ink.py`, and one test for it.
+
+- The help was grey and the menu blue. The signs keep their twelve colours, so what Cancer says is still yellow. That is the one exception.

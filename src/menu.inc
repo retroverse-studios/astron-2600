@@ -265,12 +265,12 @@ MeColours
 .c      sta zc,x
         dex
         bpl .c
-        lda #$1E
+        lda #$0E
         ldx #3
 .m      sta zc+Z_MID,x
         dex
         bpl .m
-        lda #$08
+        lda #$1C                ; what the stick and fire do
         sta zc+18
         sta zc+19
         lda mstep               ; the lines, once they are there
@@ -278,10 +278,10 @@ MeColours
         bcc .out
         ldx #3
 .l      ldy MeZone,x
-        lda #$86
+        lda #$08
         cpx msel
         bne .p
-        lda #$0E
+        lda #$1C
 .p      sta.wy zc,y
         sta.wy zc+1,y
         dex

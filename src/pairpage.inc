@@ -254,7 +254,7 @@ PgColours
         rts
 
 PgLum   .byte $0C, $0C, $0C, $0C, $0D, $0D, $0D, $0D, $0D, $0D, $0D, $0D        ; six lines
-        .byte $07, $09, $0B, $09, $07, 0, $08, $08      ; the pictures, and the help
+        .byte $07, $09, $0B, $09, $07, 0, $1C, $1C      ; the pictures, and the help
         .byte $0C, $0D, $0F, $0F, $0D, 0                ; the top line, the big word, and nothing
 
 ; ---------------------------------------------------------------- the pieces
