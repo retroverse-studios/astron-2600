@@ -117,3 +117,5 @@ Michael tried the QR code and it worked. He asked for a quiet link from the repo
 **White tells, yellow does, 2026-12-28.** Michael asked if the two lines of words could follow a standard: white for information, yellow for the stick and fire. There was none. So all five Fortune Machines have one rule now, in `tools/ink.py`, and one test for it.
 
 - The help was grey and the menu blue. The signs keep their twelve colours, so what Cancer says is still yellow. That is the one exception.
+
+**2026-12-30, for fun.** Michael wanted to be sure that people know these are for fun. The manual and the web pages said so, and the cartridge did not. He asked for it to be done the same way in all seven. Under WHAT IT IS FOR, the page behind DOWN said "EACH HAS A SIGN TO READ. DOES IT SOUND LIKE YOU?" It starts with FUN. IT IS NOT SCIENCE. now. The web page has a part called "What this is", in the same words as the others, where it had one line at the foot.
